@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 // Copies the committed admin spec from a backend checkout into spec/, then compares the backend's webhook topics with
 // the SDK's hand-kept list. Regenerate afterwards with `npm run generate`.
-//   npm run sync-spec -- <path to a backend checkout>
+//   npm run sync-spec -- <path to a backend checkout> [--skip-topics]
+// --skip-topics copies the spec without the topic and reason checks (only for a checkout that predates them).
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VERSION = '2027-01';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const backend = process.argv[2];
+const args = process.argv.slice(2);
+const skipTopics = args.includes('--skip-topics');
+const backend = args.find((arg) => !arg.startsWith('--'));
 
 if (!backend) {
-	console.error('usage: npm run sync-spec -- <path to a backend checkout>');
+	console.error('usage: npm run sync-spec -- <path to a backend checkout> [--skip-topics]');
 	process.exit(1);
 }
 
@@ -28,14 +31,23 @@ console.log(`Copied ${source} -> spec/${VERSION}.json`);
 
 const topicsFile = join(resolve(backend), 'apps/backend/src/modules/events/topics/topics.ts');
 
-if (!existsSync(topicsFile)) {
-	console.warn(`No topic list at ${topicsFile}; check src/webhooks/topics.ts by hand.`);
+const topicsDir = dirname(topicsFile);
+const topicKeysFile = join(topicsDir, 'topic-keys.ts');
+
+if (skipTopics) {
+	console.warn('--skip-topics: webhook topics and reasons not checked; check src/webhooks/topics.ts by hand.');
 	process.exit(0);
 }
 
-const topicsDir = dirname(topicsFile);
+for (const file of [topicsFile, topicKeysFile]) {
+	if (!existsSync(file)) {
+		console.error(`No ${file}: can't check src/webhooks/topics.ts. Pass --skip-topics to copy the spec anyway.`);
+		process.exit(1);
+	}
+}
+
 const topicsSource = readFileSync(topicsFile, 'utf8');
-const keysSource = readFileSync(join(topicsDir, 'topic-keys.ts'), 'utf8');
+const keysSource = readFileSync(topicKeysFile, 'utf8');
 
 // `NAME_TOPICS = { key: 'a/b', … }` constants, so `[NAME_TOPICS.key]` entries in TOPIC_KEYS can be resolved.
 const constants = new Map();

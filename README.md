@@ -149,7 +149,7 @@ With the Fetch API (Next.js route handlers, Hono, Workers on Node), call `verify
 
 ```bash
 npm ci
-npm run sync-spec -- ../backend    # copy apps/backend/openapi/admin/2027-01.json, check webhook topics
+npm run sync-spec -- ../backend    # copy apps/backend/openapi/admin/2027-01.json, check topics and reasons (--skip-topics to skip)
 npm run generate                   # regenerate src/generated from spec/ (committed)
 npm run check:generated            # fails if src/generated differs from what spec/ generates
 npm run typecheck && npm test && npm run build
