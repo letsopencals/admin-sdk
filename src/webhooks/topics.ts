@@ -55,15 +55,33 @@ export type SubscribableTopic = (typeof SUBSCRIBABLE_TOPICS)[number];
 export type ComplianceTopic = (typeof COMPLIANCE_TOPICS)[number];
 export type WebhookTopic = (typeof WEBHOOK_TOPICS)[number];
 
-/** Why a member's connection ended. `role_changed` covers any narrowing of access; treat it like `member_ended`. */
-export type ConnectionRevokedReason =
-	| 'disconnected'
-	| 'member_ended'
-	| 'member_suspended'
-	| 'role_changed'
-	| 'personal_access_off'
-	| 'uninstalled'
-	| 'user_deleted';
+/**
+ * Why a member's connection ended, as known to this SDK release. `role_changed` covers any narrowing of access;
+ * `migration_rollback` is a store moved back from the app to Opencals' built-in sync. Treat `role_changed` and
+ * `migration_rollback` like `member_ended`.
+ */
+export const CONNECTION_REVOKED_REASONS = [
+	'disconnected',
+	'member_ended',
+	'member_suspended',
+	'role_changed',
+	'personal_access_off',
+	'uninstalled',
+	'user_deleted',
+	'migration_rollback',
+] as const;
+
+export type KnownConnectionRevokedReason = (typeof CONNECTION_REVOKED_REASONS)[number];
+
+/**
+ * A known reason, or one added to the API after this release. Treat an unknown reason like `member_ended`: the
+ * connection is gone either way.
+ */
+export type ConnectionRevokedReason = KnownConnectionRevokedReason | (string & {});
+
+export function isKnownConnectionRevokedReason(value: unknown): value is KnownConnectionRevokedReason {
+	return typeof value === 'string' && (CONNECTION_REVOKED_REASONS as readonly string[]).includes(value);
+}
 
 /**
  * A resource the app can no longer see (deleted, or out of its access scope): only its id. Every resource topic can
