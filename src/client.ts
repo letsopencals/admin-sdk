@@ -45,7 +45,18 @@ export interface AdminClientOptions {
  * A generated service's static methods with the client filled in. Each method stands alone, so it can be passed on
  * its own: `paginate(admin.appointments.list)`.
  */
-export type Bound<S> = { readonly [K in Exclude<keyof S, 'prototype'>]: S[K] };
+export type Bound<S> = { readonly [K in Exclude<keyof S, 'prototype'>]: BoundMethod<S[K]> };
+
+/** A call's options without `throwOnError`: a bound method always throws on a non-2xx. */
+type WithoutThrowOption<T> = T extends object ? Omit<T, 'throwOnError'> : T;
+
+/**
+ * A generated method with `throwOnError` fixed to true: its options can't turn throwing off, and it resolves to
+ * `{ data, request, response }` with `data` never undefined.
+ */
+export type BoundMethod<M> = M extends (...args: infer P) => infer R
+	? (...args: { [I in keyof P]: WithoutThrowOption<P[I]> }) => Promise<Extract<Awaited<R>, { request: Request; response: Response }>>
+	: M;
 
 /** One service per API tag, all bound to the same configured client. */
 export interface AdminClient {
@@ -136,7 +147,9 @@ function bindService<S extends object>(service: S, client: Client): Bound<S> {
 		const method = (service as Record<string, unknown>)[name];
 
 		if (typeof method === 'function') {
-			bound[name] = (options?: { client?: Client }) => method.call(service, { ...options, client: options?.client ?? client });
+			// throwOnError is forced: a non-2xx always becomes an OpencalsAdminError, whatever the call passes.
+			bound[name] = (options?: { client?: Client }) =>
+				method.call(service, { ...options, client: options?.client ?? client, throwOnError: true });
 		}
 	}
 

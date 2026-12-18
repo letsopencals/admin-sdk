@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { AppointmentService, createAdminClient, OpencalsAdminError } from '../src/index.js';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { AppointmentService, createAdminClient, OpencalsAdminError, type Store } from '../src/index.js';
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -72,6 +72,27 @@ describe('createAdminClient', () => {
 			(name) => typeof (AppointmentService as unknown as Record<string, unknown>)[name] !== 'function',
 		);
 		expect(statics.sort()).toEqual(['length', 'name', 'prototype']);
+	});
+
+	it('throws even when a call asks not to', async () => {
+		const { admin } = clientWith(() =>
+			json(404, { error: { code: 'APPOINTMENT_NOT_FOUND', message: 'x', details: null, requestId: 'r' } }),
+		);
+
+		const options = { path: { id: 'missing' }, throwOnError: false };
+		// @ts-expect-error throwOnError isn't an option of a bound method
+		const call = admin.appointments.get({ path: { id: 'missing' }, throwOnError: false });
+		await expect(call).rejects.toBeInstanceOf(OpencalsAdminError);
+		await expect(admin.appointments.get(options)).rejects.toBeInstanceOf(OpencalsAdminError);
+	});
+
+	it('types data as never undefined', async () => {
+		const { admin } = clientWith(() => json(200, { id: 'store-1' }));
+
+		const { data } = await admin.store.get();
+
+		expectTypeOf(data).not.toEqualTypeOf<undefined>();
+		expectTypeOf(data).toEqualTypeOf<Store>();
 	});
 
 	it('lets a call pass its own client', async () => {
