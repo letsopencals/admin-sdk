@@ -57,8 +57,7 @@ export type WebhookTopic = (typeof WEBHOOK_TOPICS)[number];
 
 /**
  * Why a member's connection ended, as known to this SDK release. `role_changed` covers any narrowing of access;
- * `migration_rollback` is a store moved back from the app to Opencals' built-in sync. Treat `role_changed` and
- * `migration_rollback` like `member_ended`.
+ * treat it like `member_ended`.
  */
 export const CONNECTION_REVOKED_REASONS = [
 	'disconnected',
@@ -68,7 +67,6 @@ export const CONNECTION_REVOKED_REASONS = [
 	'personal_access_off',
 	'uninstalled',
 	'user_deleted',
-	'migration_rollback',
 ] as const;
 
 export type KnownConnectionRevokedReason = (typeof CONNECTION_REVOKED_REASONS)[number];

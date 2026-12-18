@@ -94,7 +94,7 @@ for (const [name, backendSet] of [
 
 // Connection-revoked reasons: the backend's AppConnectionRevokedReason type against the SDK's list. The SDK may list
 // a reason before the backend sends it (named here), never the other way round.
-const SDK_AHEAD_REASONS = new Set(['migration_rollback']);
+const SDK_AHEAD_REASONS = new Set([]);
 const reasonsFile = join(resolve(backend), 'apps/backend/src/modules/app-platform/connections/types/app-connection.types.ts');
 
 if (!existsSync(reasonsFile)) {
@@ -117,7 +117,8 @@ if (!existsSync(reasonsFile)) {
 		if (missing.length) console.error(`  missing: ${missing.join(', ')}`);
 		if (extra.length) console.error(`  not in the backend: ${extra.join(', ')}`);
 	} else {
-		console.log(`CONNECTION_REVOKED_REASONS match the backend (${backendReasons.size}, plus ${[...SDK_AHEAD_REASONS].join(', ')} ahead of it).`);
+		const ahead = [...sdkReasons].filter((reason) => SDK_AHEAD_REASONS.has(reason) && !backendReasons.has(reason));
+		console.log(`CONNECTION_REVOKED_REASONS match the backend (${backendReasons.size}${ahead.length ? `, plus ${ahead.join(', ')} ahead of it` : ''}).`);
 	}
 }
 

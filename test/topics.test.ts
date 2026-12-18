@@ -8,10 +8,12 @@ import {
 } from '../src/index.js';
 
 describe('app/connection_revoked reasons', () => {
-	it('knows migration_rollback', () => {
-		expect(CONNECTION_REVOKED_REASONS).toContain('migration_rollback');
-		expect(isKnownConnectionRevokedReason('migration_rollback')).toBe(true);
-		expectTypeOf<'migration_rollback'>().toMatchTypeOf<KnownConnectionRevokedReason>();
+	it('lists the reasons the backend sends', () => {
+		expect([...CONNECTION_REVOKED_REASONS].sort()).toEqual(
+			['disconnected', 'member_ended', 'member_suspended', 'personal_access_off', 'role_changed', 'uninstalled', 'user_deleted'].sort(),
+		);
+		expect(isKnownConnectionRevokedReason('migration_rollback')).toBe(false);
+		expectTypeOf<'member_ended'>().toMatchTypeOf<KnownConnectionRevokedReason>();
 	});
 
 	it('accepts a reason added after this release, and tells it apart from the known ones', () => {
