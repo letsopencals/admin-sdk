@@ -94,6 +94,40 @@ describe('verifyWebhook', () => {
 	it('throws when no secret is configured', () => {
 		expect(() => verifyWebhook(body, {}, [])).toThrow(TypeError);
 		expect(() => verifyWebhook(body, {}, '')).toThrow(TypeError);
+		expect(() => verifyWebhook(body, {}, undefined as unknown as string)).toThrow(/at least one signing secret/);
+		expect(() => verifyWebhook(body, {}, [undefined, null, 42] as unknown as string[])).toThrow(
+			/at least one signing secret/,
+		);
+	});
+
+	it('ignores non-string secrets next to a usable one', () => {
+		const headers = { 'x-opencals-hmac-sha256': sign(body, 'whsec_new') };
+
+		expect(verifyWebhook(body, headers, [undefined, 'whsec_new'] as unknown as string[])).toBe(true);
+	});
+
+	it('answers false, without throwing, for a body that is not raw', () => {
+		const headers = { 'x-opencals-hmac-sha256': sign(body, 'whsec_new') };
+
+		for (const parsed of [JSON.parse(body), undefined, null, 42]) {
+			expect(() => verifyWebhook(parsed, headers, 'whsec_new')).not.toThrow();
+			expect(verifyWebhook(parsed, headers, 'whsec_new')).toBe(false);
+		}
+	});
+
+	it('answers false, without throwing, for odd headers', () => {
+		for (const headers of [undefined, null, { 'x-opencals-hmac-sha256': 42 }, { 'x-opencals-hmac-sha256': [] }]) {
+			expect(() => verifyWebhook(body, headers as never, 'whsec_new')).not.toThrow();
+			expect(verifyWebhook(body, headers as never, 'whsec_new')).toBe(false);
+		}
+	});
+
+	it('verifies a Uint8Array view into a larger buffer', () => {
+		const signature = sign(body, 'whsec_new');
+		const padded = Buffer.concat([Buffer.from('xx'), Buffer.from(body, 'utf8'), Buffer.from('yy')]);
+		const view = new Uint8Array(padded.buffer, padded.byteOffset + 2, padded.length - 4);
+
+		expect(verifyWebhook(view, { 'x-opencals-hmac-sha256': signature }, 'whsec_new')).toBe(true);
 	});
 });
 
@@ -107,6 +141,12 @@ describe('parseWebhook', () => {
 			expect(payload.data.reason).toBe('member_ended');
 			expect(payload.data.connectionVersion).toBe(3);
 		}
+	});
+
+	it('throws WebhookVerificationError for a parsed body', () => {
+		const headers = { 'x-opencals-hmac-sha256': sign(body, 'whsec_new') };
+
+		expect(() => parseWebhook(JSON.parse(body), headers, 'whsec_new')).toThrow(WebhookVerificationError);
 	});
 
 	it('throws WebhookVerificationError on a bad signature', () => {

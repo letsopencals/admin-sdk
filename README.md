@@ -75,7 +75,7 @@ When a body isn't the API's error envelope (a proxy's error page, for example), 
 
 ## Webhooks
 
-Deliveries are signed with your app's signing secret. `X-Opencals-Hmac-Sha256` is the base64 HMAC-SHA256 of the **raw body bytes**. While the secret is being rotated, `X-Opencals-Hmac-Sha256-Previous` carries the same signature under the replaced secret, for 24 hours. `verifyWebhook` accepts either header with any secret you pass, so you can deploy the new secret without dropping deliveries. It compares in constant time and returns `false` (it never throws) for a missing, malformed or wrong signature.
+Deliveries are signed with your app's signing secret. `X-Opencals-Hmac-Sha256` is the base64 HMAC-SHA256 of the **raw body bytes**. While the secret is being rotated, `X-Opencals-Hmac-Sha256-Previous` carries the same signature under the replaced secret, for 24 hours. `verifyWebhook` accepts either header with any secret you pass, so you can deploy the new secret without dropping deliveries. It compares in constant time and returns `false` for a missing, malformed or wrong signature, odd headers, or a body that was already parsed. It throws (a `TypeError`) only when no usable secret was passed: empty strings and non-strings, such as an unset environment variable, are ignored.
 
 Verify the bytes exactly as they arrived. A body that was parsed and serialized again won't match. In Express, use `express.raw` on the webhook route:
 
@@ -84,7 +84,10 @@ import express from 'express';
 import { parseWebhook, verifyWebhook, WebhookVerificationError } from '@opencals/admin-sdk';
 
 const app = express();
-const secrets = [process.env.OPENCALS_WEBHOOK_SECRET!]; // add the old one here while rotating
+// Fail at startup, not on the first delivery, when the secret isn't configured.
+const secret = process.env.OPENCALS_WEBHOOK_SECRET;
+if (!secret) throw new Error('OPENCALS_WEBHOOK_SECRET is not set');
+const secrets = [secret]; // add the old one here while rotating
 
 app.post('/webhooks/opencals', express.raw({ type: 'application/json' }), (req, res) => {
 	let payload;

@@ -25,17 +25,21 @@ export type WebhookBody = string | Uint8Array;
  * covers the body only (`X-Opencals-Triggered-At` isn't signed and stays the same on retries), so use
  * `X-Opencals-Event-Id` to drop repeats rather than a time window.
  *
- * Never throws for a bad or missing signature; it answers `false`. Comparisons take constant time.
+ * Never throws for a bad or missing signature, headers or body: it answers `false`, also for a body that was already
+ * parsed (an object instead of the raw string or bytes). Comparisons take constant time.
+ *
+ * Throws a `TypeError` only for a configuration mistake: no usable secret (empty strings and non-strings, such as an
+ * unset environment variable, are left out, and none remained).
  */
 export function verifyWebhook(
 	rawBody: WebhookBody,
 	headers: WebhookHeaders,
 	secrets: string | readonly string[],
 ): boolean {
-	const keys = (typeof secrets === 'string' ? [secrets] : [...secrets]).filter((secret) => secret.length > 0);
+	const keys = usableSecrets(secrets);
 
-	if (keys.length === 0) {
-		throw new TypeError('verifyWebhook: pass at least one signing secret');
+	if (!isRawBody(rawBody)) {
+		return false;
 	}
 
 	const signatures = [readHeader(headers, SIGNATURE_HEADER), readHeader(headers, PREVIOUS_SIGNATURE_HEADER)].filter(
@@ -46,7 +50,7 @@ export function verifyWebhook(
 		return false;
 	}
 
-	const body = typeof rawBody === 'string' ? Buffer.from(rawBody, 'utf8') : Buffer.from(rawBody);
+	const body = toBuffer(rawBody);
 	let matched = false;
 
 	// Every secret is checked against every signature, without stopping early, so timing doesn't tell which matched.
@@ -74,11 +78,17 @@ export function parseWebhook(
 	headers: WebhookHeaders,
 	secrets: string | readonly string[],
 ): AnyWebhookPayload {
+	usableSecrets(secrets);
+
+	if (!isRawBody(rawBody)) {
+		throw new WebhookVerificationError('Webhook body must be the raw string or bytes as received, not parsed JSON');
+	}
+
 	if (!verifyWebhook(rawBody, headers, secrets)) {
 		throw new WebhookVerificationError('Webhook signature does not match');
 	}
 
-	const text = typeof rawBody === 'string' ? rawBody : Buffer.from(rawBody).toString('utf8');
+	const text = toBuffer(rawBody).toString('utf8');
 	let payload: unknown;
 
 	try {
@@ -94,6 +104,26 @@ export function parseWebhook(
 	return payload as AnyWebhookPayload;
 }
 
+/** The secrets that can sign: non-empty strings. None at all is a configuration mistake, reported at once. */
+function usableSecrets(secrets: unknown): string[] {
+	const list: unknown[] = Array.isArray(secrets) ? secrets : [secrets];
+	const keys = list.filter((secret): secret is string => typeof secret === 'string' && secret.length > 0);
+
+	if (keys.length === 0) {
+		throw new TypeError('verifyWebhook: pass at least one signing secret');
+	}
+
+	return keys;
+}
+
+function isRawBody(value: unknown): value is WebhookBody {
+	return typeof value === 'string' || value instanceof Uint8Array;
+}
+
+function toBuffer(body: WebhookBody): Buffer {
+	return typeof body === 'string' ? Buffer.from(body, 'utf8') : Buffer.from(body.buffer, body.byteOffset, body.byteLength);
+}
+
 /** Signatures are compared as their base64 text, so a length mismatch is a plain `false`, never a throw. */
 function safeEqual(expected: Buffer, actual: Buffer): boolean {
 	if (expected.length !== actual.length) {
@@ -107,17 +137,23 @@ function safeEqual(expected: Buffer, actual: Buffer): boolean {
 }
 
 function readHeader(headers: WebhookHeaders, name: string): string | undefined {
-	if (typeof (headers as { get?: unknown }).get === 'function') {
-		return (headers as { get(name: string): string | null }).get(name) ?? undefined;
+	if (typeof headers !== 'object' || headers === null) {
+		return undefined;
 	}
 
-	const record = headers as Record<string, string | string[] | undefined>;
+	if (typeof (headers as { get?: unknown }).get === 'function') {
+		const value = (headers as { get(name: string): unknown }).get(name);
+
+		return typeof value === 'string' ? value : undefined;
+	}
+
+	const record = headers as Record<string, unknown>;
 
 	for (const key of Object.keys(record)) {
 		if (key.toLowerCase() === name) {
-			const value = record[key];
+			const value = Array.isArray(record[key]) ? (record[key] as unknown[])[0] : record[key];
 
-			return Array.isArray(value) ? value[0] : value;
+			return typeof value === 'string' ? value : undefined;
 		}
 	}
 
