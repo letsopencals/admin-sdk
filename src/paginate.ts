@@ -20,6 +20,11 @@ export type ListQuery<F extends ListMethod> = OptionsOf<F> extends { query?: inf
 /** The method's other options (`path`, `headers`, …), for lists under a record such as metafields. */
 export type ListExtraOptions<F extends ListMethod> = Omit<OptionsOf<F>, 'query'>;
 
+/** The options argument: required when the method has required options (a `path`), optional otherwise. */
+export type ListExtraArgs<F extends ListMethod> = {} extends ListExtraOptions<F>
+	? [options?: ListExtraOptions<F>]
+	: [options: ListExtraOptions<F>];
+
 export type ListItem<F extends ListMethod> =
 	NonNullable<Awaited<ReturnType<F>>['data']> extends Page<infer T> ? T : never;
 
@@ -39,9 +44,9 @@ export type ListItem<F extends ListMethod> =
 export async function* paginate<F extends ListMethod>(
 	fn: F,
 	query?: ListQuery<F>,
-	options?: ListExtraOptions<F>,
+	...[options]: ListExtraArgs<F>
 ): AsyncGenerator<ListItem<F>, void, undefined> {
-	for await (const page of paginatePages(fn, query, options)) {
+	for await (const page of paginatePages(fn, query, ...([options] as ListExtraArgs<F>))) {
 		yield* page.data;
 	}
 }
@@ -50,7 +55,7 @@ export async function* paginate<F extends ListMethod>(
 export async function* paginatePages<F extends ListMethod>(
 	fn: F,
 	query?: ListQuery<F>,
-	options?: ListExtraOptions<F>,
+	...[options]: ListExtraArgs<F>
 ): AsyncGenerator<Page<ListItem<F>>, void, undefined> {
 	const base = (query ?? {}) as Record<string, unknown>;
 	let cursor = typeof base.cursor === 'string' ? base.cursor : undefined;

@@ -2,7 +2,7 @@ export { createAdminClient, ADMIN_API_VERSION, DEFAULT_BASE_URL } from './client
 export type { AdminClient, AdminClientOptions, Bound } from './client.js';
 export { OpencalsAdminError, isOpencalsAdminError } from './errors.js';
 export { paginate, paginatePages } from './paginate.js';
-export type { Page, PageInfo, ListMethod, ListQuery, ListItem, ListExtraOptions } from './paginate.js';
+export type { Page, PageInfo, ListMethod, ListQuery, ListItem, ListExtraOptions, ListExtraArgs } from './paginate.js';
 export * from './webhooks/index.js';
 
 // The generated services and every request, response and resource type.

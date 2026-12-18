@@ -94,6 +94,16 @@ describe('paginate', () => {
 		expect(urls[0].pathname).toBe('/admin/2027-01/appointments/apt-1/metafields');
 	});
 
+	it('requires the path for lists under a record, and only there', () => {
+		const { admin } = fakeApi(0);
+
+		// @ts-expect-error a metafield list needs the record's path
+		void paginate(admin.metafields.listOfAppointment, { limit: 2 });
+		void paginate(admin.metafields.listOfAppointment, { limit: 2 }, { path: { id: 'apt-1' } });
+		void paginate(admin.appointments.list);
+		void paginate(admin.appointments.list, { limit: 2 });
+	});
+
 	it('throws instead of looping on a repeated cursor', async () => {
 		const admin = createAdminClient({
 			token: 'oca_test',
