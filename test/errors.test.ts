@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAdminClient, OpencalsAdminError } from '../src/index.js';
+import { AppointmentService, createAdminClient, OpencalsAdminError } from '../src/index.js';
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -62,6 +62,25 @@ describe('createAdminClient', () => {
 		await two.admin.store.get();
 
 		expect(one.requests).toHaveLength(1);
+		expect(two.requests).toHaveLength(1);
+	});
+
+	it('keeps no module-level state per client (nothing to leak across many clients)', () => {
+		for (let i = 0; i < 100; i++) createAdminClient({ token: `oca_${i}` });
+
+		const statics = Object.getOwnPropertyNames(AppointmentService).filter(
+			(name) => typeof (AppointmentService as unknown as Record<string, unknown>)[name] !== 'function',
+		);
+		expect(statics.sort()).toEqual(['length', 'name', 'prototype']);
+	});
+
+	it('lets a call pass its own client', async () => {
+		const one = clientWith(() => json(200, {}));
+		const two = clientWith(() => json(200, {}));
+
+		await one.admin.store.get({ client: two.admin.client });
+
+		expect(one.requests).toHaveLength(0);
 		expect(two.requests).toHaveLength(1);
 	});
 });

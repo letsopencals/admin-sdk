@@ -158,13 +158,15 @@ export interface WebhookTopicMap {
 		data: { connectionId: string; userId: string; connectionVersion: number; reason: ConnectionRevokedReason };
 		changes: null;
 	};
+	/** The store's data was erased for the app, 48 hours after an uninstall. `actor` is always the system. */
 	'shop/redact': {
 		data: { store: { id: string }; installation: { id: string } };
-		changes: ResourceChanges;
+		changes: null;
 	};
+	/** A customer's personal data was erased. `actor` is always the system. */
 	'customers/redact': {
 		data: { customer: { id: string }; store: { id: string } };
-		changes: ResourceChanges;
+		changes: null;
 	};
 	'test/ping': {
 		data: { id: string; appId: string };

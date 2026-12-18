@@ -13,7 +13,6 @@ export default defineConfig({
 			name: '@hey-api/sdk',
 			operations: {
 				strategy: 'byTags',
-				methods: 'instance',
 				// "Appointments" → "AppointmentService", "Staff member images" → "StaffMemberImageService"
 				containerName: (tag: string) => {
 					const pascal = tag

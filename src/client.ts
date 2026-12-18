@@ -41,32 +41,38 @@ export interface AdminClientOptions {
 	headers?: Record<string, string>;
 }
 
+/**
+ * A generated service's static methods with the client filled in. Each method stands alone, so it can be passed on
+ * its own: `paginate(admin.appointments.list)`.
+ */
+export type Bound<S> = { readonly [K in Exclude<keyof S, 'prototype'>]: S[K] };
+
 /** One service per API tag, all bound to the same configured client. */
 export interface AdminClient {
 	/** The underlying hey-api client, for interceptors or calls the services don't cover. */
 	readonly client: Client;
-	readonly store: StoreService;
-	readonly webhookSubscriptions: WebhookSubscriptionService;
-	readonly connection: ConnectionService;
-	readonly installation: InstallationService;
-	readonly appointments: AppointmentService;
-	readonly customers: CustomerService;
-	readonly orders: OrderService;
-	readonly products: ProductService;
-	readonly productImages: ProductImageService;
-	readonly collections: CollectionService;
-	readonly pools: PoolService;
-	readonly addOns: AddOnService;
-	readonly staffMembers: StaffMemberService;
-	readonly staffMemberImages: StaffMemberImageService;
-	readonly locations: LocationService;
-	readonly team: TeamService;
-	readonly schedules: ScheduleService;
-	readonly availability: AvailabilityService;
-	readonly discounts: DiscountService;
-	readonly checkoutQuestions: CheckoutQuestionService;
-	readonly feedbackQuestions: FeedbackQuestionService;
-	readonly metafields: MetafieldService;
+	readonly store: Bound<typeof StoreService>;
+	readonly webhookSubscriptions: Bound<typeof WebhookSubscriptionService>;
+	readonly connection: Bound<typeof ConnectionService>;
+	readonly installation: Bound<typeof InstallationService>;
+	readonly appointments: Bound<typeof AppointmentService>;
+	readonly customers: Bound<typeof CustomerService>;
+	readonly orders: Bound<typeof OrderService>;
+	readonly products: Bound<typeof ProductService>;
+	readonly productImages: Bound<typeof ProductImageService>;
+	readonly collections: Bound<typeof CollectionService>;
+	readonly pools: Bound<typeof PoolService>;
+	readonly addOns: Bound<typeof AddOnService>;
+	readonly staffMembers: Bound<typeof StaffMemberService>;
+	readonly staffMemberImages: Bound<typeof StaffMemberImageService>;
+	readonly locations: Bound<typeof LocationService>;
+	readonly team: Bound<typeof TeamService>;
+	readonly schedules: Bound<typeof ScheduleService>;
+	readonly availability: Bound<typeof AvailabilityService>;
+	readonly discounts: Bound<typeof DiscountService>;
+	readonly checkoutQuestions: Bound<typeof CheckoutQuestionService>;
+	readonly feedbackQuestions: Bound<typeof FeedbackQuestionService>;
+	readonly metafields: Bound<typeof MetafieldService>;
 }
 
 /**
@@ -90,55 +96,51 @@ export function createAdminClient(options: AdminClientOptions): AdminClient {
 
 	client.interceptors.error.use((error, response) => toAdminError(error, response));
 
-	// A key per client keeps the generated classes' shared registry from mixing clients up.
-	const key = `opencals-admin-${++clientCount}`;
-	const args = { client, key };
+	const bind = <S extends object>(service: S): Bound<S> => bindService(service, client);
 
 	return {
 		client,
-		store: bound(new StoreService(args)),
-		webhookSubscriptions: bound(new WebhookSubscriptionService(args)),
-		connection: bound(new ConnectionService(args)),
-		installation: bound(new InstallationService(args)),
-		appointments: bound(new AppointmentService(args)),
-		customers: bound(new CustomerService(args)),
-		orders: bound(new OrderService(args)),
-		products: bound(new ProductService(args)),
-		productImages: bound(new ProductImageService(args)),
-		collections: bound(new CollectionService(args)),
-		pools: bound(new PoolService(args)),
-		addOns: bound(new AddOnService(args)),
-		staffMembers: bound(new StaffMemberService(args)),
-		staffMemberImages: bound(new StaffMemberImageService(args)),
-		locations: bound(new LocationService(args)),
-		team: bound(new TeamService(args)),
-		schedules: bound(new ScheduleService(args)),
-		availability: bound(new AvailabilityService(args)),
-		discounts: bound(new DiscountService(args)),
-		checkoutQuestions: bound(new CheckoutQuestionService(args)),
-		feedbackQuestions: bound(new FeedbackQuestionService(args)),
-		metafields: bound(new MetafieldService(args)),
+		store: bind(StoreService),
+		webhookSubscriptions: bind(WebhookSubscriptionService),
+		connection: bind(ConnectionService),
+		installation: bind(InstallationService),
+		appointments: bind(AppointmentService),
+		customers: bind(CustomerService),
+		orders: bind(OrderService),
+		products: bind(ProductService),
+		productImages: bind(ProductImageService),
+		collections: bind(CollectionService),
+		pools: bind(PoolService),
+		addOns: bind(AddOnService),
+		staffMembers: bind(StaffMemberService),
+		staffMemberImages: bind(StaffMemberImageService),
+		locations: bind(LocationService),
+		team: bind(TeamService),
+		schedules: bind(ScheduleService),
+		availability: bind(AvailabilityService),
+		discounts: bind(DiscountService),
+		checkoutQuestions: bind(CheckoutQuestionService),
+		feedbackQuestions: bind(FeedbackQuestionService),
+		metafields: bind(MetafieldService),
 	};
 }
 
-let clientCount = 0;
-
 /**
- * Binds every method to its service, so a method can be passed on its own: `paginate(admin.appointments.list)`.
- * The generated methods read `this.client`.
+ * Wraps each static method of a generated service so it sends through `client`. A `client` passed in a call's
+ * options still wins, as with the generated methods.
  */
-function bound<T extends object>(service: T): T {
-	const target = service as Record<string, unknown>;
+function bindService<S extends object>(service: S, client: Client): Bound<S> {
+	const bound: Record<string, unknown> = {};
 
-	for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(service))) {
-		const value = target[name];
+	for (const name of Object.getOwnPropertyNames(service)) {
+		const method = (service as Record<string, unknown>)[name];
 
-		if (name !== 'constructor' && typeof value === 'function') {
-			target[name] = value.bind(service);
+		if (typeof method === 'function') {
+			bound[name] = (options?: { client?: Client }) => method.call(service, { ...options, client: options?.client ?? client });
 		}
 	}
 
-	return service;
+	return bound as Bound<S>;
 }
 
 /**

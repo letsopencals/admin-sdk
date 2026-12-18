@@ -33,24 +33,51 @@ if (!existsSync(topicsFile)) {
 	process.exit(0);
 }
 
-// The topics apps can receive: every const above the internal access and test topics.
-const backendSource = readFileSync(topicsFile, 'utf8');
-const appFacing = backendSource.split(/export const ACCESS_TOPICS/)[0];
-const backendTopics = new Set([...appFacing.matchAll(/'([a-z_]+\/[a-z_]+)'/g)].map((match) => match[1]));
-backendTopics.add('test/ping');
+const topicsDir = dirname(topicsFile);
+const topicsSource = readFileSync(topicsFile, 'utf8');
+const keysSource = readFileSync(join(topicsDir, 'topic-keys.ts'), 'utf8');
 
-const sdkSource = readFileSync(join(root, 'src/webhooks/topics.ts'), 'utf8');
-const sdkList = sdkSource.split(/export type SubscribableTopic/)[0];
-const sdkTopics = new Set([...sdkList.matchAll(/'([a-z_]+\/[a-z_]+)'/g)].map((match) => match[1]));
-
-const missing = [...backendTopics].filter((topic) => !sdkTopics.has(topic));
-const extra = [...sdkTopics].filter((topic) => !backendTopics.has(topic));
-
-if (missing.length || extra.length) {
-	console.error('src/webhooks/topics.ts is out of date with the backend:');
-	if (missing.length) console.error(`  missing: ${missing.join(', ')}`);
-	if (extra.length) console.error(`  not in the backend: ${extra.join(', ')}`);
-	process.exit(2);
+// `NAME_TOPICS = { key: 'a/b', … }` constants, so `[NAME_TOPICS.key]` entries in TOPIC_KEYS can be resolved.
+const constants = new Map();
+for (const [, name, body] of topicsSource.matchAll(/export const (\w+) = \{([^}]*)\}/g)) {
+	for (const [, key, topic] of body.matchAll(/(\w+): '([a-z_]+\/[a-z_]+)'/g)) constants.set(`${name}.${key}`, topic);
 }
 
-console.log(`Webhook topics match the backend (${sdkTopics.size}).`);
+const topicKeysBody = keysSource.slice(keysSource.indexOf('TOPIC_KEYS'));
+const subscribable = new Set(
+	[...topicKeysBody.matchAll(/\[(\w+\.\w+)\]:/g)].map(([, ref]) => {
+		if (!constants.has(ref)) throw new Error(`Can't resolve ${ref} in the backend's topics.ts`);
+		return constants.get(ref);
+	}),
+);
+const compliance = new Set(
+	[...constants].filter(([ref]) => ref.startsWith('COMPLIANCE_TOPICS.')).map(([, topic]) => topic),
+);
+
+const sdkSource = readFileSync(join(root, 'src/webhooks/topics.ts'), 'utf8');
+const listOf = (name) => {
+	const start = sdkSource.indexOf(`export const ${name} = [`);
+	const body = sdkSource.slice(start, sdkSource.indexOf('] as const', start));
+	return new Set([...body.matchAll(/'([a-z_]+\/[a-z_]+)'/g)].map((match) => match[1]));
+};
+
+let failed = false;
+for (const [name, backendSet] of [
+	['SUBSCRIBABLE_TOPICS', subscribable],
+	['COMPLIANCE_TOPICS', compliance],
+]) {
+	const sdkSet = listOf(name);
+	const missing = [...backendSet].filter((topic) => !sdkSet.has(topic));
+	const extra = [...sdkSet].filter((topic) => !backendSet.has(topic));
+
+	if (missing.length || extra.length) {
+		failed = true;
+		console.error(`src/webhooks/topics.ts ${name} is out of date with the backend:`);
+		if (missing.length) console.error(`  missing: ${missing.join(', ')}`);
+		if (extra.length) console.error(`  not in the backend: ${extra.join(', ')}`);
+	} else {
+		console.log(`${name} match the backend (${sdkSet.size}).`);
+	}
+}
+
+process.exit(failed ? 2 : 0);

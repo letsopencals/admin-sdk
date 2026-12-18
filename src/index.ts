@@ -1,5 +1,5 @@
 export { createAdminClient, ADMIN_API_VERSION, DEFAULT_BASE_URL } from './client.js';
-export type { AdminClient, AdminClientOptions } from './client.js';
+export type { AdminClient, AdminClientOptions, Bound } from './client.js';
 export { OpencalsAdminError, isOpencalsAdminError } from './errors.js';
 export { paginate, paginatePages } from './paginate.js';
 export type { Page, PageInfo, ListMethod, ListQuery, ListItem, ListExtraOptions } from './paginate.js';

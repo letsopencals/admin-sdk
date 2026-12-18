@@ -18,640 +18,14 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: Record<string, unknown>;
 };
 
-class HeyApiClient {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new StoreService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient2 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry2<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new WebhookSubscriptionService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient3 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry3<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new ConnectionService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient4 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry4<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new InstallationService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient5 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry5<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new AppointmentService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient6 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry6<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new CustomerService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient7 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry7<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new OrderService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient8 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry8<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new ProductService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient9 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry9<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new ProductImageService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient10 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry10<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new CollectionService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient11 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry11<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new PoolService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient12 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry12<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new AddOnService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient13 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry13<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new StaffMemberService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient14 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry14<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new StaffMemberImageService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient15 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry15<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new LocationService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient16 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry16<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new TeamService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient17 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry17<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new ScheduleService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient18 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry18<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new AvailabilityService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient19 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry19<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new DiscountService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient20 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry20<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new CheckoutQuestionService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient21 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry21<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new FeedbackQuestionService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-class HeyApiClient22 {
-    protected client: Client;
-    
-    constructor(args?: {
-        client?: Client;
-    }) {
-        this.client = args?.client ?? client;
-    }
-}
-
-class HeyApiRegistry22<T> {
-    private readonly defaultKey = 'default';
-    
-    private readonly instances: Map<string, T> = new Map();
-    
-    get(key?: string): T {
-        const instance = this.instances.get(key ?? this.defaultKey);
-        if (!instance) {
-            throw new Error(`No SDK client found. Create one with "new MetafieldService()" to fix this error.`);
-        }
-        return instance;
-    }
-    
-    set(value: T, key?: string): void {
-        this.instances.set(key ?? this.defaultKey, value);
-    }
-}
-
-export class StoreService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry<StoreService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        StoreService.__registry.set(this, args?.key);
-    }
-    
+export class StoreService {
     /**
      * Get the store
      *
      * The store the app is installed on.
      */
-    public get<ThrowOnError extends boolean = true>(options?: Options<StoreGetData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<StoreGetResponses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options?: Options<StoreGetData, ThrowOnError>) {
+        return (options?.client ?? client).get<StoreGetResponses, unknown, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/store',
             ...options
@@ -659,24 +33,14 @@ export class StoreService extends HeyApiClient {
     }
 }
 
-export class WebhookSubscriptionService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry2<WebhookSubscriptionService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        WebhookSubscriptionService.__registry.set(this, args?.key);
-    }
-    
+export class WebhookSubscriptionService {
     /**
      * List webhook subscriptions
      *
      * The app's live webhook subscriptions with each address's health, newest first by default: `orderBy` (`createdAt`) and `order` (`asc`, `desc`), paged with `cursor`.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<WebhookSubscriptionsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<WebhookSubscriptionsListResponses, WebhookSubscriptionsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<WebhookSubscriptionsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<WebhookSubscriptionsListResponses, WebhookSubscriptionsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/webhook-subscriptions',
             ...options
@@ -688,8 +52,8 @@ export class WebhookSubscriptionService extends HeyApiClient {
      *
      * Subscribes the app to a topic at an HTTPS address: at most 50 subscriptions for a store token, 20 for each member's personal token, which subscribes to resource topics and `app/connection_revoked` only (no other `app*`). Members of one store may share an address; each delivery to a member's subscription is rendered with that member's access and carries `X-Opencals-Connection-Id` and `X-Opencals-User-Id`.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<WebhookSubscriptionsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<WebhookSubscriptionsCreateResponses, WebhookSubscriptionsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<WebhookSubscriptionsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<WebhookSubscriptionsCreateResponses, WebhookSubscriptionsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/webhook-subscriptions',
             ...options,
@@ -705,8 +69,8 @@ export class WebhookSubscriptionService extends HeyApiClient {
      *
      * Deletes one of the app’s webhook subscriptions.
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<WebhookSubscriptionsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<WebhookSubscriptionsDeleteResponses, WebhookSubscriptionsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<WebhookSubscriptionsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<WebhookSubscriptionsDeleteResponses, WebhookSubscriptionsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/webhook-subscriptions/{id}',
             ...options
@@ -714,24 +78,14 @@ export class WebhookSubscriptionService extends HeyApiClient {
     }
 }
 
-export class ConnectionService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry3<ConnectionService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        ConnectionService.__registry.set(this, args?.key);
-    }
-    
+export class ConnectionService {
     /**
      * Disconnect the token
      *
      * Personal tokens only: ends the member's connection to the app, as Disconnect in the dashboard does. Every token of the connection is revoked and its webhook subscriptions are deleted; the member connects again through the consent page. A store token gets 403 PERSONAL_TOKEN_REQUIRED. Once disconnected, the token gets 401.
      */
-    public disconnect<ThrowOnError extends boolean = true>(options?: Options<ConnectionDisconnectData, ThrowOnError>) {
-        return (options?.client ?? this.client).delete<ConnectionDisconnectResponses, ConnectionDisconnectErrors, ThrowOnError>({
+    public static disconnect<ThrowOnError extends boolean = true>(options?: Options<ConnectionDisconnectData, ThrowOnError>) {
+        return (options?.client ?? client).delete<ConnectionDisconnectResponses, ConnectionDisconnectErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/connection',
             ...options
@@ -743,8 +97,8 @@ export class ConnectionService extends HeyApiClient {
      *
      * Personal tokens only: the member the token acts for, their level on the app, the keys they consented to and the keys the token acts with now. A store token gets 403 PERSONAL_TOKEN_REQUIRED.
      */
-    public get<ThrowOnError extends boolean = true>(options?: Options<ConnectionGetData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<ConnectionGetResponses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options?: Options<ConnectionGetData, ThrowOnError>) {
+        return (options?.client ?? client).get<ConnectionGetResponses, unknown, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/connection',
             ...options
@@ -752,24 +106,14 @@ export class ConnectionService extends HeyApiClient {
     }
 }
 
-export class InstallationService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry4<InstallationService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        InstallationService.__registry.set(this, args?.key);
-    }
-    
+export class InstallationService {
     /**
      * Uninstall the app
      *
      * Store tokens only: uninstalls the app from the token's store, as the store's own uninstall does. Every token of the installation is revoked at once, members' connections end, webhook subscriptions are deleted and `app/uninstalled` is sent to the app's `app/uninstalled` subscriptions. The store's data held for the app is redacted 48 hours later (`shop/redact` to the app's compliance URL) unless the store installs it again first. A personal token gets 403 STORE_TOKEN_REQUIRED (it can only end its own connection: `DELETE /connection`). Once uninstalled, the token gets 401; a second call sent while the first is still running may get 409 APP_NOT_INSTALLED instead.
      */
-    public uninstall<ThrowOnError extends boolean = true>(options?: Options<InstallationUninstallData, ThrowOnError>) {
-        return (options?.client ?? this.client).delete<InstallationUninstallResponses, InstallationUninstallErrors, ThrowOnError>({
+    public static uninstall<ThrowOnError extends boolean = true>(options?: Options<InstallationUninstallData, ThrowOnError>) {
+        return (options?.client ?? client).delete<InstallationUninstallResponses, InstallationUninstallErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/installation',
             ...options
@@ -777,24 +121,14 @@ export class InstallationService extends HeyApiClient {
     }
 }
 
-export class AppointmentService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry5<AppointmentService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        AppointmentService.__registry.set(this, args?.key);
-    }
-    
+export class AppointmentService {
     /**
      * List appointments
      *
      * The store's appointments the app may view (its Own and location scope for appointments.view), newest first by default: `orderBy` (`startsAt`, `endsAt`, `createdAt`) and `order` (`asc`, `desc`), paged with `cursor`. The filters are the dashboard list's and each narrows the list: `date` keeps the appointments that overlap the day or range in `timezone` (default: the store's). Customer holds (slots in a cart not ordered yet) are left out unless `includeHolds=true`; merchant drafts are listed. `groupKey` lists one group slot (the bookings of a class) and needs `date`.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<AppointmentsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<AppointmentsListResponses, AppointmentsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<AppointmentsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<AppointmentsListResponses, AppointmentsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments',
             ...options
@@ -806,8 +140,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * Creates a merchant draft: a pending appointment that holds the slot and never expires. Finish it with `POST /appointments/{id}/confirm` or by ordering it. A new customer whose email a live customer already has is linked to that customer, whose profile stays as it is.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<AppointmentsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AppointmentsCreateResponses, AppointmentsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<AppointmentsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<AppointmentsCreateResponses, AppointmentsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments',
             ...options,
@@ -823,8 +157,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * One appointment the app may view (its Own and location scope for appointments.view).
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<AppointmentsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<AppointmentsGetResponses, AppointmentsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<AppointmentsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<AppointmentsGetResponses, AppointmentsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}',
             ...options
@@ -836,8 +170,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * Changes the appointment's internal note and custom attributes. `customAttributes` replaces the whole map. Nothing is sent to the customer.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<AppointmentsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<AppointmentsUpdateResponses, AppointmentsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<AppointmentsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<AppointmentsUpdateResponses, AppointmentsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}',
             ...options,
@@ -853,8 +187,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * Confirms a pending appointment. Creates its order when it has none (needs orders.create), records plan usage and emails the staff member. The customer is emailed only with `notifyCustomer: true`. Releasing an order that awaits approval or payment also needs orders.edit.
      */
-    public confirm<ThrowOnError extends boolean = true>(options: Options<AppointmentsConfirmData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AppointmentsConfirmResponses, AppointmentsConfirmErrors, ThrowOnError>({
+    public static confirm<ThrowOnError extends boolean = true>(options: Options<AppointmentsConfirmData, ThrowOnError>) {
+        return (options.client ?? client).post<AppointmentsConfirmResponses, AppointmentsConfirmErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/confirm',
             ...options,
@@ -870,8 +204,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * Moves the appointment to another slot. A move that changes what the order bills (a longer or shorter booking of a custom-duration service) is refused with 409 REPRICE_REQUIRES_ORDER_EDIT; edit the order in the dashboard instead.
      */
-    public reschedule<ThrowOnError extends boolean = true>(options: Options<AppointmentsRescheduleData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AppointmentsRescheduleResponses, AppointmentsRescheduleErrors, ThrowOnError>({
+    public static reschedule<ThrowOnError extends boolean = true>(options: Options<AppointmentsRescheduleData, ThrowOnError>) {
+        return (options.client ?? client).post<AppointmentsRescheduleResponses, AppointmentsRescheduleErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/reschedule',
             ...options,
@@ -887,8 +221,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * As the merchant: the cancellation window does not apply. The order is settled as from the dashboard.
      */
-    public cancel<ThrowOnError extends boolean = true>(options: Options<AppointmentsCancelData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AppointmentsCancelResponses, AppointmentsCancelErrors, ThrowOnError>({
+    public static cancel<ThrowOnError extends boolean = true>(options: Options<AppointmentsCancelData, ThrowOnError>) {
+        return (options.client ?? client).post<AppointmentsCancelResponses, AppointmentsCancelErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/cancel',
             ...options,
@@ -904,8 +238,8 @@ export class AppointmentService extends HeyApiClient {
      *
      * Marks the appointment completed. Sends the feedback email by default.
      */
-    public complete<ThrowOnError extends boolean = true>(options: Options<AppointmentsCompleteData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AppointmentsCompleteResponses, AppointmentsCompleteErrors, ThrowOnError>({
+    public static complete<ThrowOnError extends boolean = true>(options: Options<AppointmentsCompleteData, ThrowOnError>) {
+        return (options.client ?? client).post<AppointmentsCompleteResponses, AppointmentsCompleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/complete',
             ...options,
@@ -917,24 +251,14 @@ export class AppointmentService extends HeyApiClient {
     }
 }
 
-export class CustomerService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry6<CustomerService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        CustomerService.__registry.set(this, args?.key);
-    }
-    
+export class CustomerService {
     /**
      * List customers
      *
      * The store's own customers the app may view (its Own scope for customers.view), newest first by default: `orderBy` (`createdAt`, `updatedAt`: customers never updated last; `name`: the full name) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the first, last and full name, never the email or phone. `email` keeps the customer with exactly that email (any case); it needs customers.view at All, since under Own a match would otherwise tell whether an email is a customer (403 MISSING_PERMISSION).
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<CustomersListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<CustomersListResponses, CustomersListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<CustomersListData, ThrowOnError>) {
+        return (options?.client ?? client).get<CustomersListResponses, CustomersListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers',
             ...options
@@ -946,8 +270,8 @@ export class CustomerService extends HeyApiClient {
      *
      * A new customer of the store; on a Shopify store the Shopify customer too. An email a live customer already has is refused (nobody is updated); a deleted customer's email is free.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<CustomersCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<CustomersCreateResponses, CustomersCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<CustomersCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<CustomersCreateResponses, CustomersCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers',
             ...options,
@@ -963,8 +287,8 @@ export class CustomerService extends HeyApiClient {
      *
      * One of the store's customers the app may view (its Own scope for customers.view), with every field.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<CustomersGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<CustomersGetResponses, CustomersGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<CustomersGetData, ThrowOnError>) {
+        return (options.client ?? client).get<CustomersGetResponses, CustomersGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}',
             ...options
@@ -976,8 +300,8 @@ export class CustomerService extends HeyApiClient {
      *
      * Only the fields sent change.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<CustomersUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<CustomersUpdateResponses, CustomersUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<CustomersUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<CustomersUpdateResponses, CustomersUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}',
             ...options,
@@ -989,24 +313,14 @@ export class CustomerService extends HeyApiClient {
     }
 }
 
-export class OrderService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry7<OrderService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        OrderService.__registry.set(this, args?.key);
-    }
-    
+export class OrderService {
     /**
      * List orders
      *
      * The store's orders the app may view (its Own and location scope for orders.view), newest first by default: `orderBy` (`createdAt`) and `order` (`asc`, `desc`), paged with `cursor`. The filters are the dashboard list's and each narrows the list; `paymentStatuses` is computed from the lines and the successful payments, and the product, product variant, staff member and location filters keep orders with a line that matches them all.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<OrdersListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<OrdersListResponses, OrdersListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<OrdersListData, ThrowOnError>) {
+        return (options?.client ?? client).get<OrdersListResponses, OrdersListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders',
             ...options
@@ -1018,8 +332,8 @@ export class OrderService extends HeyApiClient {
      *
      * Places an order for appointments. Bills the appointments (drafts from POST /appointments), priced from them, as the dashboard does: on a Shopify store the Shopify order too. `appointmentsSettings.markAsScheduled` confirms them. A new customer whose email belongs to a live customer is linked to that customer, unchanged. Also needs appointments.create; `markAsPaid` needs orders.mark_paid, `sendInvoice` invoices.manage and `appointmentsSettings.markAsScheduled` appointments.edit.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<OrdersCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<OrdersCreateResponses, OrdersCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<OrdersCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<OrdersCreateResponses, OrdersCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders',
             ...options,
@@ -1035,8 +349,8 @@ export class OrderService extends HeyApiClient {
      *
      * One order the app may view (its Own and location scope for orders.view).
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<OrdersGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<OrdersGetResponses, OrdersGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<OrdersGetData, ThrowOnError>) {
+        return (options.client ?? client).get<OrdersGetResponses, OrdersGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}',
             ...options
@@ -1048,8 +362,8 @@ export class OrderService extends HeyApiClient {
      *
      * What POST /orders would charge. Prices an order for these appointments with the same `discountCode` and `applyAutomaticDiscounts` as POST /orders would: lines, applied discounts, tax and the total. A code that does not apply is reported in `discountCode`, not refused. Also needs appointments.create. Nothing is saved.
      */
-    public preview<ThrowOnError extends boolean = true>(options: Options<OrdersPreviewData, ThrowOnError>) {
-        return (options.client ?? this.client).post<OrdersPreviewResponses, OrdersPreviewErrors, ThrowOnError>({
+    public static preview<ThrowOnError extends boolean = true>(options: Options<OrdersPreviewData, ThrowOnError>) {
+        return (options.client ?? client).post<OrdersPreviewResponses, OrdersPreviewErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/preview',
             ...options,
@@ -1067,8 +381,8 @@ export class OrderService extends HeyApiClient {
      *
      * **Not serialized.** Two mark-paid calls for the same order at the same time can both record a payment. `GET` the order first and send one at a time.
      */
-    public markPaid<ThrowOnError extends boolean = true>(options: Options<OrdersMarkPaidData, ThrowOnError>) {
-        return (options.client ?? this.client).post<OrdersMarkPaidResponses, OrdersMarkPaidErrors, ThrowOnError>({
+    public static markPaid<ThrowOnError extends boolean = true>(options: Options<OrdersMarkPaidData, ThrowOnError>) {
+        return (options.client ?? client).post<OrdersMarkPaidResponses, OrdersMarkPaidErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/mark-paid',
             ...options,
@@ -1086,8 +400,8 @@ export class OrderService extends HeyApiClient {
      *
      * **No retry protection.** A refund sent again (after a timeout, say) is a second refund. Before retrying, `GET` the order and check its `transactions` (`refundId`) for the refund.
      */
-    public refund<ThrowOnError extends boolean = true>(options: Options<OrdersRefundData, ThrowOnError>) {
-        return (options.client ?? this.client).post<OrdersRefundResponses, OrdersRefundErrors, ThrowOnError>({
+    public static refund<ThrowOnError extends boolean = true>(options: Options<OrdersRefundData, ThrowOnError>) {
+        return (options.client ?? client).post<OrdersRefundResponses, OrdersRefundErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/refunds',
             ...options,
@@ -1099,24 +413,14 @@ export class OrderService extends HeyApiClient {
     }
 }
 
-export class ProductService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry8<ProductService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        ProductService.__registry.set(this, args?.key);
-    }
-    
+export class ProductService {
     /**
      * List products
      *
      * The store's products with every variant, newest first by default: `orderBy` (`createdAt`: the first variant’s; `updatedAt`: the latest variant change; `title`) and `order` (`asc`, `desc`), paged with `cursor`. A page never splits a product. The filters choose products: one matches when any of its variants passes them all (`query` searches the title and the variant titles).
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<ProductsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<ProductsListResponses, ProductsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<ProductsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<ProductsListResponses, ProductsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products',
             ...options
@@ -1128,8 +432,8 @@ export class ProductService extends HeyApiClient {
      *
      * A new product with its variants (at least one), created together. On a Shopify store the dashboard’s own checks and writes run; no Shopify link can be set or changed here.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<ProductsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<ProductsCreateResponses, ProductsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<ProductsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<ProductsCreateResponses, ProductsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products',
             ...options,
@@ -1145,8 +449,8 @@ export class ProductService extends HeyApiClient {
      *
      * The product and every variant. On a Shopify store the dashboard’s own checks and writes run; no Shopify link can be set or changed here.
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<ProductsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<ProductsDeleteResponses, ProductsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<ProductsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<ProductsDeleteResponses, ProductsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}',
             ...options
@@ -1158,8 +462,8 @@ export class ProductService extends HeyApiClient {
      *
      * One of the store’s products with every variant.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<ProductsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<ProductsGetResponses, ProductsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<ProductsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<ProductsGetResponses, ProductsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}',
             ...options
@@ -1171,8 +475,8 @@ export class ProductService extends HeyApiClient {
      *
      * The title and description, written to every variant. Only the fields sent change.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<ProductsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<ProductsUpdateResponses, ProductsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<ProductsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<ProductsUpdateResponses, ProductsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}',
             ...options,
@@ -1188,8 +492,8 @@ export class ProductService extends HeyApiClient {
      *
      * A new variant of the product, with the product’s title and description. 201 with the product. On a Shopify store the dashboard’s own checks and writes run; no Shopify link can be set or changed here.
      */
-    public createVariant<ThrowOnError extends boolean = true>(options: Options<ProductsCreateVariantData, ThrowOnError>) {
-        return (options.client ?? this.client).post<ProductsCreateVariantResponses, ProductsCreateVariantErrors, ThrowOnError>({
+    public static createVariant<ThrowOnError extends boolean = true>(options: Options<ProductsCreateVariantData, ThrowOnError>) {
+        return (options.client ?? client).post<ProductsCreateVariantResponses, ProductsCreateVariantErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants',
             ...options,
@@ -1205,8 +509,8 @@ export class ProductService extends HeyApiClient {
      *
      * A product keeps at least one variant: its last one is removed by deleting the product. On a Shopify store the dashboard’s own checks and writes run; no Shopify link can be set or changed here.
      */
-    public deleteVariant<ThrowOnError extends boolean = true>(options: Options<ProductsDeleteVariantData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<ProductsDeleteVariantResponses, ProductsDeleteVariantErrors, ThrowOnError>({
+    public static deleteVariant<ThrowOnError extends boolean = true>(options: Options<ProductsDeleteVariantData, ThrowOnError>) {
+        return (options.client ?? client).delete<ProductsDeleteVariantResponses, ProductsDeleteVariantErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}',
             ...options
@@ -1218,8 +522,8 @@ export class ProductService extends HeyApiClient {
      *
      * Only the fields sent change; its links have their own routes. 200 with the product. On a Shopify store the dashboard’s own checks and writes run; no Shopify link can be set or changed here.
      */
-    public updateVariant<ThrowOnError extends boolean = true>(options: Options<ProductsUpdateVariantData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<ProductsUpdateVariantResponses, ProductsUpdateVariantErrors, ThrowOnError>({
+    public static updateVariant<ThrowOnError extends boolean = true>(options: Options<ProductsUpdateVariantData, ThrowOnError>) {
+        return (options.client ?? client).patch<ProductsUpdateVariantResponses, ProductsUpdateVariantErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}',
             ...options,
@@ -1235,8 +539,8 @@ export class ProductService extends HeyApiClient {
      *
      * Who provides it. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setStaffMembers<ThrowOnError extends boolean = true>(options: Options<ProductsSetStaffMembersData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetStaffMembersResponses, ProductsSetStaffMembersErrors, ThrowOnError>({
+    public static setStaffMembers<ThrowOnError extends boolean = true>(options: Options<ProductsSetStaffMembersData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetStaffMembersResponses, ProductsSetStaffMembersErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/staff-members',
             ...options,
@@ -1252,8 +556,8 @@ export class ProductService extends HeyApiClient {
      *
      * Where it is offered. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setLocations<ThrowOnError extends boolean = true>(options: Options<ProductsSetLocationsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetLocationsResponses, ProductsSetLocationsErrors, ThrowOnError>({
+    public static setLocations<ThrowOnError extends boolean = true>(options: Options<ProductsSetLocationsData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetLocationsResponses, ProductsSetLocationsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/locations',
             ...options,
@@ -1269,8 +573,8 @@ export class ProductService extends HeyApiClient {
      *
      * 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setCollections<ThrowOnError extends boolean = true>(options: Options<ProductsSetCollectionsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetCollectionsResponses, ProductsSetCollectionsErrors, ThrowOnError>({
+    public static setCollections<ThrowOnError extends boolean = true>(options: Options<ProductsSetCollectionsData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetCollectionsResponses, ProductsSetCollectionsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/collections',
             ...options,
@@ -1286,8 +590,8 @@ export class ProductService extends HeyApiClient {
      *
      * The add-ons offered with it. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setAddOns<ThrowOnError extends boolean = true>(options: Options<ProductsSetAddOnsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetAddOnsResponses, ProductsSetAddOnsErrors, ThrowOnError>({
+    public static setAddOns<ThrowOnError extends boolean = true>(options: Options<ProductsSetAddOnsData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetAddOnsResponses, ProductsSetAddOnsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/add-ons',
             ...options,
@@ -1303,8 +607,8 @@ export class ProductService extends HeyApiClient {
      *
      * The questions asked when it is booked. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setCheckoutQuestions<ThrowOnError extends boolean = true>(options: Options<ProductsSetCheckoutQuestionsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetCheckoutQuestionsResponses, ProductsSetCheckoutQuestionsErrors, ThrowOnError>({
+    public static setCheckoutQuestions<ThrowOnError extends boolean = true>(options: Options<ProductsSetCheckoutQuestionsData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetCheckoutQuestionsResponses, ProductsSetCheckoutQuestionsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/checkout-questions',
             ...options,
@@ -1320,8 +624,8 @@ export class ProductService extends HeyApiClient {
      *
      * The questions asked after a booking. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setFeedbackQuestions<ThrowOnError extends boolean = true>(options: Options<ProductsSetFeedbackQuestionsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetFeedbackQuestionsResponses, ProductsSetFeedbackQuestionsErrors, ThrowOnError>({
+    public static setFeedbackQuestions<ThrowOnError extends boolean = true>(options: Options<ProductsSetFeedbackQuestionsData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetFeedbackQuestionsResponses, ProductsSetFeedbackQuestionsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/feedback-questions',
             ...options,
@@ -1337,8 +641,8 @@ export class ProductService extends HeyApiClient {
      *
      * Its gallery (`images`; the main image is `imageId` on the variant). Upload images with `POST /product-images` and its confirm; an image the variant already shows is kept as well. The gallery has no order of its own: `images` lists it oldest upload first. 200 with the product. `ids` is the whole new list (an empty list clears it).
      */
-    public setImages<ThrowOnError extends boolean = true>(options: Options<ProductsSetImagesData, ThrowOnError>) {
-        return (options.client ?? this.client).put<ProductsSetImagesResponses, ProductsSetImagesErrors, ThrowOnError>({
+    public static setImages<ThrowOnError extends boolean = true>(options: Options<ProductsSetImagesData, ThrowOnError>) {
+        return (options.client ?? client).put<ProductsSetImagesResponses, ProductsSetImagesErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/variants/{variantId}/images',
             ...options,
@@ -1350,24 +654,14 @@ export class ProductService extends HeyApiClient {
     }
 }
 
-export class ProductImageService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry9<ProductImageService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        ProductImageService.__registry.set(this, args?.key);
-    }
-    
+export class ProductImageService {
     /**
      * Create a product image upload
      *
      * A presigned URL to PUT one image (`image*`, at most 5 MB, exactly `size` bytes) to, valid for 15 minutes. Then confirm it with its `uploadId`. For product variants and add-ons.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<ProductImagesCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<ProductImagesCreateResponses, ProductImagesCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<ProductImagesCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<ProductImagesCreateResponses, ProductImagesCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/product-images',
             ...options,
@@ -1383,8 +677,8 @@ export class ProductImageService extends HeyApiClient {
      *
      * Checks the uploaded file (an image of at most 5 MB) and creates the image; confirming again answers the same image. Pass the image's `id` as a variant's `imageId`, in `PUT /products/:id/variants/:variantId/images`, or as an add-on's `imageId`.
      */
-    public confirm<ThrowOnError extends boolean = true>(options: Options<ProductImagesConfirmData, ThrowOnError>) {
-        return (options.client ?? this.client).post<ProductImagesConfirmResponses, ProductImagesConfirmErrors, ThrowOnError>({
+    public static confirm<ThrowOnError extends boolean = true>(options: Options<ProductImagesConfirmData, ThrowOnError>) {
+        return (options.client ?? client).post<ProductImagesConfirmResponses, ProductImagesConfirmErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/product-images/{uploadId}/confirm',
             ...options
@@ -1392,24 +686,14 @@ export class ProductImageService extends HeyApiClient {
     }
 }
 
-export class CollectionService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry10<CollectionService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        CollectionService.__registry.set(this, args?.key);
-    }
-    
+export class CollectionService {
     /**
      * List collections
      *
      * The store's collections, newest first by default: `orderBy` (`createdAt`, `updatedAt`, `title`) and `order` (`asc`, `desc`), paged with `cursor`; `query` searches the title. A collection’s variants: `GET products?collections=<id>`.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<CollectionsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<CollectionsListResponses, CollectionsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<CollectionsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<CollectionsListResponses, CollectionsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections',
             ...options
@@ -1421,8 +705,8 @@ export class CollectionService extends HeyApiClient {
      *
      * A new, empty collection.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<CollectionsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<CollectionsCreateResponses, CollectionsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<CollectionsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<CollectionsCreateResponses, CollectionsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections',
             ...options,
@@ -1438,8 +722,8 @@ export class CollectionService extends HeyApiClient {
      *
      * Its variants stay; each product it held records `products/updated`.
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<CollectionsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<CollectionsDeleteResponses, CollectionsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<CollectionsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<CollectionsDeleteResponses, CollectionsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections/{id}',
             ...options
@@ -1451,8 +735,8 @@ export class CollectionService extends HeyApiClient {
      *
      * One of the store’s collections.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<CollectionsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<CollectionsGetResponses, CollectionsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<CollectionsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<CollectionsGetResponses, CollectionsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections/{id}',
             ...options
@@ -1464,8 +748,8 @@ export class CollectionService extends HeyApiClient {
      *
      * Only the fields sent change.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<CollectionsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<CollectionsUpdateResponses, CollectionsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<CollectionsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<CollectionsUpdateResponses, CollectionsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections/{id}',
             ...options,
@@ -1481,8 +765,8 @@ export class CollectionService extends HeyApiClient {
      *
      * 200 with the collection. `ids` is the whole new list of variant ids (an empty list clears it).
      */
-    public setProductVariants<ThrowOnError extends boolean = true>(options: Options<CollectionsSetProductVariantsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<CollectionsSetProductVariantsResponses, CollectionsSetProductVariantsErrors, ThrowOnError>({
+    public static setProductVariants<ThrowOnError extends boolean = true>(options: Options<CollectionsSetProductVariantsData, ThrowOnError>) {
+        return (options.client ?? client).put<CollectionsSetProductVariantsResponses, CollectionsSetProductVariantsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/collections/{id}/product-variants',
             ...options,
@@ -1494,24 +778,14 @@ export class CollectionService extends HeyApiClient {
     }
 }
 
-export class PoolService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry11<PoolService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        PoolService.__registry.set(this, args?.key);
-    }
-    
+export class PoolService {
     /**
      * List pools
      *
      * The store's pools, newest first by default: `orderBy` (`createdAt`, `updatedAt`, `name`) and `order` (`asc`, `desc`), paged with `cursor`; `query` searches the name.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<PoolsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<PoolsListResponses, PoolsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<PoolsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<PoolsListResponses, PoolsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools',
             ...options
@@ -1523,8 +797,8 @@ export class PoolService extends HeyApiClient {
      *
      * A new pool with no variants.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<PoolsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<PoolsCreateResponses, PoolsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<PoolsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<PoolsCreateResponses, PoolsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools',
             ...options,
@@ -1540,8 +814,8 @@ export class PoolService extends HeyApiClient {
      *
      * Its variants stay, in no pool; each product it held records `products/updated`.
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<PoolsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<PoolsDeleteResponses, PoolsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<PoolsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<PoolsDeleteResponses, PoolsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools/{id}',
             ...options
@@ -1553,8 +827,8 @@ export class PoolService extends HeyApiClient {
      *
      * One of the store’s pools.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<PoolsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<PoolsGetResponses, PoolsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<PoolsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<PoolsGetResponses, PoolsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools/{id}',
             ...options
@@ -1566,8 +840,8 @@ export class PoolService extends HeyApiClient {
      *
      * Only the fields sent change.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<PoolsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<PoolsUpdateResponses, PoolsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<PoolsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<PoolsUpdateResponses, PoolsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools/{id}',
             ...options,
@@ -1583,8 +857,8 @@ export class PoolService extends HeyApiClient {
      *
      * 200 with the pool. `ids` is the whole new list of variant ids (an empty list clears it); a variant in another pool moves to this one.
      */
-    public setProductVariants<ThrowOnError extends boolean = true>(options: Options<PoolsSetProductVariantsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<PoolsSetProductVariantsResponses, PoolsSetProductVariantsErrors, ThrowOnError>({
+    public static setProductVariants<ThrowOnError extends boolean = true>(options: Options<PoolsSetProductVariantsData, ThrowOnError>) {
+        return (options.client ?? client).put<PoolsSetProductVariantsResponses, PoolsSetProductVariantsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/pools/{id}/product-variants',
             ...options,
@@ -1596,24 +870,14 @@ export class PoolService extends HeyApiClient {
     }
 }
 
-export class AddOnService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry12<AddOnService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        AddOnService.__registry.set(this, args?.key);
-    }
-    
+export class AddOnService {
     /**
      * List add-ons
      *
      * The store's add-ons, newest first by default: `orderBy` (`createdAt`, `updatedAt`, `title`) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the title; `status` and `productVariants` narrow it.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<AddOnsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<AddOnsListResponses, AddOnsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<AddOnsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<AddOnsListResponses, AddOnsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons',
             ...options
@@ -1625,8 +889,8 @@ export class AddOnService extends HeyApiClient {
      *
      * A new add-on, offered with no variant yet.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<AddOnsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<AddOnsCreateResponses, AddOnsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<AddOnsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<AddOnsCreateResponses, AddOnsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons',
             ...options,
@@ -1642,8 +906,8 @@ export class AddOnService extends HeyApiClient {
      *
      * Each product it was offered with records `products/updated`.
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<AddOnsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<AddOnsDeleteResponses, AddOnsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<AddOnsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<AddOnsDeleteResponses, AddOnsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}',
             ...options
@@ -1655,8 +919,8 @@ export class AddOnService extends HeyApiClient {
      *
      * One of the store’s add-ons.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<AddOnsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<AddOnsGetResponses, AddOnsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<AddOnsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<AddOnsGetResponses, AddOnsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}',
             ...options
@@ -1668,8 +932,8 @@ export class AddOnService extends HeyApiClient {
      *
      * Only the fields sent change.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<AddOnsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<AddOnsUpdateResponses, AddOnsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<AddOnsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<AddOnsUpdateResponses, AddOnsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}',
             ...options,
@@ -1685,8 +949,8 @@ export class AddOnService extends HeyApiClient {
      *
      * The variants it is offered with. 200 with the add-on. `ids` is the whole new list (an empty list clears it).
      */
-    public setProductVariants<ThrowOnError extends boolean = true>(options: Options<AddOnsSetProductVariantsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<AddOnsSetProductVariantsResponses, AddOnsSetProductVariantsErrors, ThrowOnError>({
+    public static setProductVariants<ThrowOnError extends boolean = true>(options: Options<AddOnsSetProductVariantsData, ThrowOnError>) {
+        return (options.client ?? client).put<AddOnsSetProductVariantsResponses, AddOnsSetProductVariantsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}/product-variants',
             ...options,
@@ -1702,8 +966,8 @@ export class AddOnService extends HeyApiClient {
      *
      * Where it is offered. 200 with the add-on. `ids` is the whole new list (an empty list clears it).
      */
-    public setLocations<ThrowOnError extends boolean = true>(options: Options<AddOnsSetLocationsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<AddOnsSetLocationsResponses, AddOnsSetLocationsErrors, ThrowOnError>({
+    public static setLocations<ThrowOnError extends boolean = true>(options: Options<AddOnsSetLocationsData, ThrowOnError>) {
+        return (options.client ?? client).put<AddOnsSetLocationsResponses, AddOnsSetLocationsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}/locations',
             ...options,
@@ -1719,8 +983,8 @@ export class AddOnService extends HeyApiClient {
      *
      * Who offers it. 200 with the add-on. `ids` is the whole new list (an empty list clears it).
      */
-    public setStaffMembers<ThrowOnError extends boolean = true>(options: Options<AddOnsSetStaffMembersData, ThrowOnError>) {
-        return (options.client ?? this.client).put<AddOnsSetStaffMembersResponses, AddOnsSetStaffMembersErrors, ThrowOnError>({
+    public static setStaffMembers<ThrowOnError extends boolean = true>(options: Options<AddOnsSetStaffMembersData, ThrowOnError>) {
+        return (options.client ?? client).put<AddOnsSetStaffMembersResponses, AddOnsSetStaffMembersErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/add-ons/{id}/staff-members',
             ...options,
@@ -1732,24 +996,14 @@ export class AddOnService extends HeyApiClient {
     }
 }
 
-export class StaffMemberService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry13<StaffMemberService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        StaffMemberService.__registry.set(this, args?.key);
-    }
-    
+export class StaffMemberService {
     /**
      * List staff members
      *
      * The store's staff profiles (archived ones never), newest first by default: `orderBy` (`createdAt`, `updatedAt`: profiles never updated last; `name`: the full name) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the full name; `locations` keeps profiles working at any of them.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<StaffMembersListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<StaffMembersListResponses, StaffMembersListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<StaffMembersListData, ThrowOnError>) {
+        return (options?.client ?? client).get<StaffMembersListResponses, StaffMembersListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members',
             ...options
@@ -1761,8 +1015,8 @@ export class StaffMemberService extends HeyApiClient {
      *
      * One of the store’s live staff profiles.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<StaffMembersGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<StaffMembersGetResponses, StaffMembersGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<StaffMembersGetData, ThrowOnError>) {
+        return (options.client ?? client).get<StaffMembersGetResponses, StaffMembersGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}',
             ...options
@@ -1774,8 +1028,8 @@ export class StaffMemberService extends HeyApiClient {
      *
      * Only the fields sent change. `imageId` is a confirmed staff image (`POST /staff-member-images`, then its confirm route: pass the confirmed image's `id`); `scheduleId` one of the store's schedules. Records `staff_members/updated` when a shown field changed.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<StaffMembersUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<StaffMembersUpdateResponses, StaffMembersUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<StaffMembersUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<StaffMembersUpdateResponses, StaffMembersUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}',
             ...options,
@@ -1791,8 +1045,8 @@ export class StaffMemberService extends HeyApiClient {
      *
      * Replaces where the staff member works with `ids` (an empty list: no location). Records `staff_members/updated` when the list changed.
      */
-    public setLocations<ThrowOnError extends boolean = true>(options: Options<StaffMembersSetLocationsData, ThrowOnError>) {
-        return (options.client ?? this.client).put<StaffMembersSetLocationsResponses, StaffMembersSetLocationsErrors, ThrowOnError>({
+    public static setLocations<ThrowOnError extends boolean = true>(options: Options<StaffMembersSetLocationsData, ThrowOnError>) {
+        return (options.client ?? client).put<StaffMembersSetLocationsResponses, StaffMembersSetLocationsErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}/locations',
             ...options,
@@ -1804,24 +1058,14 @@ export class StaffMemberService extends HeyApiClient {
     }
 }
 
-export class StaffMemberImageService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry14<StaffMemberImageService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        StaffMemberImageService.__registry.set(this, args?.key);
-    }
-    
+export class StaffMemberImageService {
     /**
      * Create a staff image upload
      *
      * A presigned URL to PUT one image (`image*`, at most 5 MB, exactly `size` bytes) to, valid for 15 minutes. Then confirm it with its `uploadId`.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<StaffMemberImagesCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<StaffMemberImagesCreateResponses, StaffMemberImagesCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<StaffMemberImagesCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<StaffMemberImagesCreateResponses, StaffMemberImagesCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-member-images',
             ...options,
@@ -1837,8 +1081,8 @@ export class StaffMemberImageService extends HeyApiClient {
      *
      * Checks the uploaded file (an image of at most 5 MB) and creates the image; confirming again answers the same image. Pass the image's `id` as `imageId` to `PATCH /staff-members/:id`.
      */
-    public confirm<ThrowOnError extends boolean = true>(options: Options<StaffMemberImagesConfirmData, ThrowOnError>) {
-        return (options.client ?? this.client).post<StaffMemberImagesConfirmResponses, StaffMemberImagesConfirmErrors, ThrowOnError>({
+    public static confirm<ThrowOnError extends boolean = true>(options: Options<StaffMemberImagesConfirmData, ThrowOnError>) {
+        return (options.client ?? client).post<StaffMemberImagesConfirmResponses, StaffMemberImagesConfirmErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-member-images/{uploadId}/confirm',
             ...options
@@ -1846,24 +1090,14 @@ export class StaffMemberImageService extends HeyApiClient {
     }
 }
 
-export class LocationService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry15<LocationService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        LocationService.__registry.set(this, args?.key);
-    }
-    
+export class LocationService {
     /**
      * List locations
      *
      * The store's locations, newest first by default: `orderBy` (`createdAt`, `updatedAt`, `title`; locations never updated or without a title last) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the title.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<LocationsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<LocationsListResponses, LocationsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<LocationsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<LocationsListResponses, LocationsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations',
             ...options
@@ -1875,8 +1109,8 @@ export class LocationService extends HeyApiClient {
      *
      * A physical location needs an address with `addressLine1`, `city`, `postalCode` and `country`. Without `slug`, one is made from the title. Records `locations/created`.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<LocationsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<LocationsCreateResponses, LocationsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<LocationsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<LocationsCreateResponses, LocationsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations',
             ...options,
@@ -1892,8 +1126,8 @@ export class LocationService extends HeyApiClient {
      *
      * Refused while a team member limited to locations has this one as their only location (`details.memberIds`: give them another location first). Staff members and services working there lose it. Records `locations/deleted`.
      */
-    public remove<ThrowOnError extends boolean = true>(options: Options<LocationsRemoveData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<LocationsRemoveResponses, LocationsRemoveErrors, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = true>(options: Options<LocationsRemoveData, ThrowOnError>) {
+        return (options.client ?? client).delete<LocationsRemoveResponses, LocationsRemoveErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}',
             ...options
@@ -1905,8 +1139,8 @@ export class LocationService extends HeyApiClient {
      *
      * One of the store's live locations.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<LocationsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<LocationsGetResponses, LocationsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<LocationsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<LocationsGetResponses, LocationsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}',
             ...options
@@ -1918,8 +1152,8 @@ export class LocationService extends HeyApiClient {
      *
      * Only the fields sent change. Records `locations/updated` when a shown field changed.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<LocationsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<LocationsUpdateResponses, LocationsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<LocationsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<LocationsUpdateResponses, LocationsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}',
             ...options,
@@ -1931,24 +1165,14 @@ export class LocationService extends HeyApiClient {
     }
 }
 
-export class TeamService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry16<TeamService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        TeamService.__registry.set(this, args?.key);
-    }
-    
+export class TeamService {
     /**
      * List team members
      *
      * The store's team members, newest first by default (`order` `asc` for the oldest first), paged with `cursor`.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<TeamMembersListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<TeamMembersListResponses, TeamMembersListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<TeamMembersListData, ThrowOnError>) {
+        return (options?.client ?? client).get<TeamMembersListResponses, TeamMembersListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/team/members',
             ...options
@@ -1960,8 +1184,8 @@ export class TeamService extends HeyApiClient {
      *
      * One member of the store’s team.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<TeamMembersGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<TeamMembersGetResponses, TeamMembersGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<TeamMembersGetData, ThrowOnError>) {
+        return (options.client ?? client).get<TeamMembersGetResponses, TeamMembersGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/team/members/{id}',
             ...options
@@ -1969,24 +1193,14 @@ export class TeamService extends HeyApiClient {
     }
 }
 
-export class ScheduleService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry17<ScheduleService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        ScheduleService.__registry.set(this, args?.key);
-    }
-    
+export class ScheduleService {
     /**
      * List schedules
      *
      * The store's schedules, newest first by default: `orderBy` (`createdAt`, `updatedAt`: schedules never updated last; `name`) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the name; `status` keeps the schedules in any of the given statuses.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<SchedulesListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<SchedulesListResponses, SchedulesListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<SchedulesListData, ThrowOnError>) {
+        return (options?.client ?? client).get<SchedulesListResponses, SchedulesListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules',
             ...options
@@ -1998,8 +1212,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * A schedule with no hours yet (set them with `PUT schedules/:id/working-hours`). Required: `name`, `timezone` (one the availability engine knows), `status`, `availabilityType`, `slotInterval` (10, 15, 20, 30 or 60 minutes) and `appointmentsGap` (seconds, 0 for none); `advanceScheduleDays` is optional.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<SchedulesCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<SchedulesCreateResponses, SchedulesCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<SchedulesCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<SchedulesCreateResponses, SchedulesCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules',
             ...options,
@@ -2015,8 +1229,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * The staff members, locations and variants using it lose their schedule (each records its `updated` event).
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<SchedulesDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<SchedulesDeleteResponses, SchedulesDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<SchedulesDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<SchedulesDeleteResponses, SchedulesDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}',
             ...options
@@ -2028,8 +1242,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * With its working hours, blocked time, and the staff members, locations and variants using it.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<SchedulesGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<SchedulesGetResponses, SchedulesGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<SchedulesGetData, ThrowOnError>) {
+        return (options.client ?? client).get<SchedulesGetResponses, SchedulesGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}',
             ...options
@@ -2041,8 +1255,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * Only the fields sent change. A new `timezone` moves the hours and blocked time with it (they are wall clock).
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<SchedulesUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<SchedulesUpdateResponses, SchedulesUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<SchedulesUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<SchedulesUpdateResponses, SchedulesUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}',
             ...options,
@@ -2058,8 +1272,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * Replaces every working-hours row (weekdays and extra opening dates) with `hours`; blocked time is not touched and keeps its ids. Each row has a `day` or both dates, and starts before it ends. Times are `HH:MM:SS` (seconds included), dates `YYYY-MM-DD`.
      */
-    public putWorkingHours<ThrowOnError extends boolean = true>(options: Options<SchedulesPutWorkingHoursData, ThrowOnError>) {
-        return (options.client ?? this.client).put<SchedulesPutWorkingHoursResponses, SchedulesPutWorkingHoursErrors, ThrowOnError>({
+    public static putWorkingHours<ThrowOnError extends boolean = true>(options: Options<SchedulesPutWorkingHoursData, ThrowOnError>) {
+        return (options.client ?? client).put<SchedulesPutWorkingHoursResponses, SchedulesPutWorkingHoursErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}/working-hours',
             ...options,
@@ -2075,8 +1289,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * Adds one blocked range (201). If a live range with the same start and end is there, nothing is added (200). Working hours and the other ranges are not touched. Times are `HH:MM:SS` (seconds included), dates `YYYY-MM-DD`, wall clock in the schedule’s timezone.
      */
-    public blockTime<ThrowOnError extends boolean = true>(options: Options<SchedulesBlockTimeData, ThrowOnError>) {
-        return (options.client ?? this.client).post<SchedulesBlockTimeResponses, SchedulesBlockTimeErrors, ThrowOnError>({
+    public static blockTime<ThrowOnError extends boolean = true>(options: Options<SchedulesBlockTimeData, ThrowOnError>) {
+        return (options.client ?? client).post<SchedulesBlockTimeResponses, SchedulesBlockTimeErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}/blocked-time',
             ...options,
@@ -2092,8 +1306,8 @@ export class ScheduleService extends HeyApiClient {
      *
      * Removes one blocked range.
      */
-    public unblockTime<ThrowOnError extends boolean = true>(options: Options<SchedulesUnblockTimeData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<SchedulesUnblockTimeResponses, SchedulesUnblockTimeErrors, ThrowOnError>({
+    public static unblockTime<ThrowOnError extends boolean = true>(options: Options<SchedulesUnblockTimeData, ThrowOnError>) {
+        return (options.client ?? client).delete<SchedulesUnblockTimeResponses, SchedulesUnblockTimeErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/schedules/{id}/blocked-time/{blockedTimeId}',
             ...options
@@ -2101,24 +1315,14 @@ export class ScheduleService extends HeyApiClient {
     }
 }
 
-export class AvailabilityService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry18<AvailabilityService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        AvailabilityService.__registry.set(this, args?.key);
-    }
-    
+export class AvailabilityService {
     /**
      * Get availability
      *
      * The free slots of `productVariantId` on each day from `from` to `to` (both included, at most 31 days), in `timezone` (default the store's). Read as the dashboard does: no past times, and the variant's minimum notice is not applied. Each slot lists the locations and the staff members free for it as two independent lists, not pairs; pass `locationId` and `staffMemberId` to check one exact pair. Costs 5 of the rate limit.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<AvailabilityGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<AvailabilityGetResponses, AvailabilityGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<AvailabilityGetData, ThrowOnError>) {
+        return (options.client ?? client).get<AvailabilityGetResponses, AvailabilityGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/availability',
             ...options
@@ -2126,24 +1330,14 @@ export class AvailabilityService extends HeyApiClient {
     }
 }
 
-export class DiscountService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry19<DiscountService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        DiscountService.__registry.set(this, args?.key);
-    }
-    
+export class DiscountService {
     /**
      * List discounts
      *
      * The store's discounts, newest first by default: `orderBy` (`createdAt`, `title`) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the title and the live codes; `status[]` and `kind[]` keep any of the values given.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<DiscountsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<DiscountsListResponses, DiscountsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<DiscountsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<DiscountsListResponses, DiscountsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts',
             ...options
@@ -2155,8 +1349,8 @@ export class DiscountService extends HeyApiClient {
      *
      * `value` (a percent at most 100, or an amount) or, for a time discount, `duration` (seconds, whole minutes) is required. A code discount needs at least one code; an automatic one takes none. `isCredit` makes a balance customers spend (fixed_amount or time). The add-on amount needs add-ons, and is required with add-ons on a time discount or a credit. Records `discounts/created`.
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<DiscountsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<DiscountsCreateResponses, DiscountsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<DiscountsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<DiscountsCreateResponses, DiscountsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts',
             ...options,
@@ -2172,8 +1366,8 @@ export class DiscountService extends HeyApiClient {
      *
      * Its codes stop working and are free for another discount. Records `discounts/deleted`.
      */
-    public remove<ThrowOnError extends boolean = true>(options: Options<DiscountsRemoveData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<DiscountsRemoveResponses, DiscountsRemoveErrors, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = true>(options: Options<DiscountsRemoveData, ThrowOnError>) {
+        return (options.client ?? client).delete<DiscountsRemoveResponses, DiscountsRemoveErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}',
             ...options
@@ -2185,8 +1379,8 @@ export class DiscountService extends HeyApiClient {
      *
      * One of the store's live discounts.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<DiscountsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<DiscountsGetResponses, DiscountsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<DiscountsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<DiscountsGetResponses, DiscountsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}',
             ...options
@@ -2198,8 +1392,8 @@ export class DiscountService extends HeyApiClient {
      *
      * Only the fields sent change, checked on the whole discount. A new `valueType` needs its `value` or `duration`. `codes` replaces the live codes. A credit's `value`, `duration` and `valueType` can't change here (the credits API resets the balance). Records `discounts/updated` when a shown field or a code changed.
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<DiscountsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<DiscountsUpdateResponses, DiscountsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<DiscountsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<DiscountsUpdateResponses, DiscountsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}',
             ...options,
@@ -2215,8 +1409,8 @@ export class DiscountService extends HeyApiClient {
      *
      * A discount's live codes, newest first by default (`order`), paged with `cursor`.
      */
-    public listCodes<ThrowOnError extends boolean = true>(options: Options<DiscountsListCodesData, ThrowOnError>) {
-        return (options.client ?? this.client).get<DiscountsListCodesResponses, DiscountsListCodesErrors, ThrowOnError>({
+    public static listCodes<ThrowOnError extends boolean = true>(options: Options<DiscountsListCodesData, ThrowOnError>) {
+        return (options.client ?? client).get<DiscountsListCodesResponses, DiscountsListCodesErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}/codes',
             ...options
@@ -2228,8 +1422,8 @@ export class DiscountService extends HeyApiClient {
      *
      * Adds a code to a code discount (trimmed, 1 to 64 characters, compared case-insensitively). An automatic discount takes no code. Records `discounts/updated` with `changes.codes.created`.
      */
-    public createCode<ThrowOnError extends boolean = true>(options: Options<DiscountsCreateCodeData, ThrowOnError>) {
-        return (options.client ?? this.client).post<DiscountsCreateCodeResponses, DiscountsCreateCodeErrors, ThrowOnError>({
+    public static createCode<ThrowOnError extends boolean = true>(options: Options<DiscountsCreateCodeData, ThrowOnError>) {
+        return (options.client ?? client).post<DiscountsCreateCodeResponses, DiscountsCreateCodeErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}/codes',
             ...options,
@@ -2245,8 +1439,8 @@ export class DiscountService extends HeyApiClient {
      *
      * The code stops working. A code discount keeps at least one code. Records `discounts/updated` with `changes.codes.deleted`.
      */
-    public removeCode<ThrowOnError extends boolean = true>(options: Options<DiscountsRemoveCodeData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<DiscountsRemoveCodeResponses, DiscountsRemoveCodeErrors, ThrowOnError>({
+    public static removeCode<ThrowOnError extends boolean = true>(options: Options<DiscountsRemoveCodeData, ThrowOnError>) {
+        return (options.client ?? client).delete<DiscountsRemoveCodeResponses, DiscountsRemoveCodeErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}/codes/{codeId}',
             ...options
@@ -2254,24 +1448,14 @@ export class DiscountService extends HeyApiClient {
     }
 }
 
-export class CheckoutQuestionService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry20<CheckoutQuestionService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        CheckoutQuestionService.__registry.set(this, args?.key);
-    }
-    
+export class CheckoutQuestionService {
     /**
      * List checkout questions
      *
      * The store's checkout questions, newest first by default: `orderBy` (`createdAt`, `position`) and `order` (`asc`, `desc`), paged with `cursor`; `query` searches the internal name and the titles, `type` keeps those types.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<CheckoutQuestionsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<CheckoutQuestionsListResponses, CheckoutQuestionsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<CheckoutQuestionsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<CheckoutQuestionsListResponses, CheckoutQuestionsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions',
             ...options
@@ -2283,8 +1467,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * A new question with its translations (at least one), created together; linked to no variant. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<CheckoutQuestionsCreateResponses, CheckoutQuestionsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<CheckoutQuestionsCreateResponses, CheckoutQuestionsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions',
             ...options,
@@ -2300,8 +1484,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * It is no longer asked; answers already given keep their text. Each product it was linked to records `products/updated`. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<CheckoutQuestionsDeleteResponses, CheckoutQuestionsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<CheckoutQuestionsDeleteResponses, CheckoutQuestionsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions/{id}',
             ...options
@@ -2313,8 +1497,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * One of the store’s checkout questions.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<CheckoutQuestionsGetResponses, CheckoutQuestionsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<CheckoutQuestionsGetResponses, CheckoutQuestionsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions/{id}',
             ...options
@@ -2326,8 +1510,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * Only the fields sent change; translations have their own routes. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<CheckoutQuestionsUpdateResponses, CheckoutQuestionsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<CheckoutQuestionsUpdateResponses, CheckoutQuestionsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions/{id}',
             ...options,
@@ -2343,8 +1527,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * A question keeps at least one translation. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public deleteTranslation<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsDeleteTranslationData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<CheckoutQuestionsDeleteTranslationResponses, CheckoutQuestionsDeleteTranslationErrors, ThrowOnError>({
+    public static deleteTranslation<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsDeleteTranslationData, ThrowOnError>) {
+        return (options.client ?? client).delete<CheckoutQuestionsDeleteTranslationResponses, CheckoutQuestionsDeleteTranslationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions/{id}/translations/{languageCode}',
             ...options
@@ -2356,8 +1540,8 @@ export class CheckoutQuestionService extends HeyApiClient {
      *
      * Adds the question’s text in that language, or replaces all of it: fields left out are cleared (`description` empty, `options` none). 200 with the question. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public setTranslation<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsSetTranslationData, ThrowOnError>) {
-        return (options.client ?? this.client).put<CheckoutQuestionsSetTranslationResponses, CheckoutQuestionsSetTranslationErrors, ThrowOnError>({
+    public static setTranslation<ThrowOnError extends boolean = true>(options: Options<CheckoutQuestionsSetTranslationData, ThrowOnError>) {
+        return (options.client ?? client).put<CheckoutQuestionsSetTranslationResponses, CheckoutQuestionsSetTranslationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/checkout-questions/{id}/translations/{languageCode}',
             ...options,
@@ -2369,24 +1553,14 @@ export class CheckoutQuestionService extends HeyApiClient {
     }
 }
 
-export class FeedbackQuestionService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry21<FeedbackQuestionService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        FeedbackQuestionService.__registry.set(this, args?.key);
-    }
-    
+export class FeedbackQuestionService {
     /**
      * List feedback questions
      *
      * The store's feedback questions, newest first by default: `orderBy` (`createdAt`, `position`) and `order` (`asc`, `desc`), paged with `cursor`; `query` searches the internal name and the titles, `type` keeps those types.
      */
-    public list<ThrowOnError extends boolean = true>(options?: Options<FeedbackQuestionsListData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<FeedbackQuestionsListResponses, FeedbackQuestionsListErrors, ThrowOnError>({
+    public static list<ThrowOnError extends boolean = true>(options?: Options<FeedbackQuestionsListData, ThrowOnError>) {
+        return (options?.client ?? client).get<FeedbackQuestionsListResponses, FeedbackQuestionsListErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions',
             ...options
@@ -2398,8 +1572,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * A new question with its translations (at least one), created together; linked to no variant. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public create<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsCreateData, ThrowOnError>) {
-        return (options.client ?? this.client).post<FeedbackQuestionsCreateResponses, FeedbackQuestionsCreateErrors, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<FeedbackQuestionsCreateResponses, FeedbackQuestionsCreateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions',
             ...options,
@@ -2415,8 +1589,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * It is no longer asked; answers already given keep their text. Each product it was linked to records `products/updated`. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public delete<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsDeleteData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<FeedbackQuestionsDeleteResponses, FeedbackQuestionsDeleteErrors, ThrowOnError>({
+    public static delete<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsDeleteData, ThrowOnError>) {
+        return (options.client ?? client).delete<FeedbackQuestionsDeleteResponses, FeedbackQuestionsDeleteErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions/{id}',
             ...options
@@ -2428,8 +1602,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * One of the store’s feedback questions.
      */
-    public get<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsGetData, ThrowOnError>) {
-        return (options.client ?? this.client).get<FeedbackQuestionsGetResponses, FeedbackQuestionsGetErrors, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsGetData, ThrowOnError>) {
+        return (options.client ?? client).get<FeedbackQuestionsGetResponses, FeedbackQuestionsGetErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions/{id}',
             ...options
@@ -2441,8 +1615,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * Only the fields sent change; translations have their own routes. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public update<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsUpdateData, ThrowOnError>) {
-        return (options.client ?? this.client).patch<FeedbackQuestionsUpdateResponses, FeedbackQuestionsUpdateErrors, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<FeedbackQuestionsUpdateResponses, FeedbackQuestionsUpdateErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions/{id}',
             ...options,
@@ -2458,8 +1632,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * A question keeps at least one translation. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public deleteTranslation<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsDeleteTranslationData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<FeedbackQuestionsDeleteTranslationResponses, FeedbackQuestionsDeleteTranslationErrors, ThrowOnError>({
+    public static deleteTranslation<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsDeleteTranslationData, ThrowOnError>) {
+        return (options.client ?? client).delete<FeedbackQuestionsDeleteTranslationResponses, FeedbackQuestionsDeleteTranslationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions/{id}/translations/{languageCode}',
             ...options
@@ -2471,8 +1645,8 @@ export class FeedbackQuestionService extends HeyApiClient {
      *
      * Adds the question’s text in that language, or replaces all of it: fields left out are cleared (`description` empty, `options` none). 200 with the question. Needs `forms.manage` and `services.view` (the answer is the question).
      */
-    public setTranslation<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsSetTranslationData, ThrowOnError>) {
-        return (options.client ?? this.client).put<FeedbackQuestionsSetTranslationResponses, FeedbackQuestionsSetTranslationErrors, ThrowOnError>({
+    public static setTranslation<ThrowOnError extends boolean = true>(options: Options<FeedbackQuestionsSetTranslationData, ThrowOnError>) {
+        return (options.client ?? client).put<FeedbackQuestionsSetTranslationResponses, FeedbackQuestionsSetTranslationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/feedback-questions/{id}/translations/{languageCode}',
             ...options,
@@ -2484,24 +1658,14 @@ export class FeedbackQuestionService extends HeyApiClient {
     }
 }
 
-export class MetafieldService extends HeyApiClient {
-    public static readonly __registry = new HeyApiRegistry22<MetafieldService>();
-    
-    constructor(args?: {
-        client?: Client;
-        key?: string;
-    }) {
-        super(args);
-        MetafieldService.__registry.set(this, args?.key);
-    }
-    
+export class MetafieldService {
     /**
      * List appointment metafields
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfAppointmentData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfAppointmentResponses, MetafieldsListOfAppointmentErrors, ThrowOnError>({
+    public static listOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfAppointmentData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfAppointmentResponses, MetafieldsListOfAppointmentErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/metafields',
             ...options
@@ -2513,8 +1677,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfAppointmentData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfAppointmentResponses, MetafieldsDeleteOfAppointmentErrors, ThrowOnError>({
+    public static deleteOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfAppointmentData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfAppointmentResponses, MetafieldsDeleteOfAppointmentErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/metafields/{key}',
             ...options
@@ -2526,8 +1690,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfAppointmentData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfAppointmentResponses, MetafieldsGetOfAppointmentErrors, ThrowOnError>({
+    public static getOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfAppointmentData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfAppointmentResponses, MetafieldsGetOfAppointmentErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/metafields/{key}',
             ...options
@@ -2539,8 +1703,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public setOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfAppointmentData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfAppointmentResponses, MetafieldsSetOfAppointmentErrors, ThrowOnError>({
+    public static setOfAppointment<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfAppointmentData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfAppointmentResponses, MetafieldsSetOfAppointmentErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/appointments/{id}/metafields/{key}',
             ...options,
@@ -2556,8 +1720,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfCustomerData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfCustomerResponses, MetafieldsListOfCustomerErrors, ThrowOnError>({
+    public static listOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfCustomerData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfCustomerResponses, MetafieldsListOfCustomerErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}/metafields',
             ...options
@@ -2569,8 +1733,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfCustomerData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfCustomerResponses, MetafieldsDeleteOfCustomerErrors, ThrowOnError>({
+    public static deleteOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfCustomerData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfCustomerResponses, MetafieldsDeleteOfCustomerErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}/metafields/{key}',
             ...options
@@ -2582,8 +1746,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfCustomerData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfCustomerResponses, MetafieldsGetOfCustomerErrors, ThrowOnError>({
+    public static getOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfCustomerData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfCustomerResponses, MetafieldsGetOfCustomerErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}/metafields/{key}',
             ...options
@@ -2595,8 +1759,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public setOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfCustomerData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfCustomerResponses, MetafieldsSetOfCustomerErrors, ThrowOnError>({
+    public static setOfCustomer<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfCustomerData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfCustomerResponses, MetafieldsSetOfCustomerErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/customers/{id}/metafields/{key}',
             ...options,
@@ -2612,8 +1776,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfOrderData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfOrderResponses, MetafieldsListOfOrderErrors, ThrowOnError>({
+    public static listOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfOrderData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfOrderResponses, MetafieldsListOfOrderErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/metafields',
             ...options
@@ -2625,8 +1789,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfOrderData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfOrderResponses, MetafieldsDeleteOfOrderErrors, ThrowOnError>({
+    public static deleteOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfOrderData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfOrderResponses, MetafieldsDeleteOfOrderErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/metafields/{key}',
             ...options
@@ -2638,8 +1802,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfOrderData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfOrderResponses, MetafieldsGetOfOrderErrors, ThrowOnError>({
+    public static getOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfOrderData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfOrderResponses, MetafieldsGetOfOrderErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/metafields/{key}',
             ...options
@@ -2651,8 +1815,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public setOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfOrderData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfOrderResponses, MetafieldsSetOfOrderErrors, ThrowOnError>({
+    public static setOfOrder<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfOrderData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfOrderResponses, MetafieldsSetOfOrderErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}/metafields/{key}',
             ...options,
@@ -2668,8 +1832,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfProductData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfProductResponses, MetafieldsListOfProductErrors, ThrowOnError>({
+    public static listOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfProductData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfProductResponses, MetafieldsListOfProductErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/metafields',
             ...options
@@ -2681,8 +1845,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfProductData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfProductResponses, MetafieldsDeleteOfProductErrors, ThrowOnError>({
+    public static deleteOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfProductData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfProductResponses, MetafieldsDeleteOfProductErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/metafields/{key}',
             ...options
@@ -2694,8 +1858,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfProductData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfProductResponses, MetafieldsGetOfProductErrors, ThrowOnError>({
+    public static getOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfProductData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfProductResponses, MetafieldsGetOfProductErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/metafields/{key}',
             ...options
@@ -2707,8 +1871,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route. A product's metafields belong to the product, not to one variant.
      */
-    public setOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfProductData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfProductResponses, MetafieldsSetOfProductErrors, ThrowOnError>({
+    public static setOfProduct<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfProductData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfProductResponses, MetafieldsSetOfProductErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/products/{id}/metafields/{key}',
             ...options,
@@ -2724,8 +1888,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfStaffMemberData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfStaffMemberResponses, MetafieldsListOfStaffMemberErrors, ThrowOnError>({
+    public static listOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfStaffMemberData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfStaffMemberResponses, MetafieldsListOfStaffMemberErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}/metafields',
             ...options
@@ -2737,8 +1901,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfStaffMemberData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfStaffMemberResponses, MetafieldsDeleteOfStaffMemberErrors, ThrowOnError>({
+    public static deleteOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfStaffMemberData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfStaffMemberResponses, MetafieldsDeleteOfStaffMemberErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}/metafields/{key}',
             ...options
@@ -2750,8 +1914,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfStaffMemberData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfStaffMemberResponses, MetafieldsGetOfStaffMemberErrors, ThrowOnError>({
+    public static getOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfStaffMemberData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfStaffMemberResponses, MetafieldsGetOfStaffMemberErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}/metafields/{key}',
             ...options
@@ -2763,8 +1927,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public setOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfStaffMemberData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfStaffMemberResponses, MetafieldsSetOfStaffMemberErrors, ThrowOnError>({
+    public static setOfStaffMember<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfStaffMemberData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfStaffMemberResponses, MetafieldsSetOfStaffMemberErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/staff-members/{id}/metafields/{key}',
             ...options,
@@ -2780,8 +1944,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the record, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public listOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfLocationData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsListOfLocationResponses, MetafieldsListOfLocationErrors, ThrowOnError>({
+    public static listOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsListOfLocationData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsListOfLocationResponses, MetafieldsListOfLocationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}/metafields',
             ...options
@@ -2793,8 +1957,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public deleteOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfLocationData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfLocationResponses, MetafieldsDeleteOfLocationErrors, ThrowOnError>({
+    public static deleteOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfLocationData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfLocationResponses, MetafieldsDeleteOfLocationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}/metafields/{key}',
             ...options
@@ -2806,8 +1970,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the record. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public getOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfLocationData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfLocationResponses, MetafieldsGetOfLocationErrors, ThrowOnError>({
+    public static getOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfLocationData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfLocationResponses, MetafieldsGetOfLocationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}/metafields/{key}',
             ...options
@@ -2819,8 +1983,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on one record (409 METAFIELD_LIMIT). Records no webhook event, neither its own nor the record's. Needs the record's view key, for reading and writing; a record outside the app's reach is 404, as on its own route.
      */
-    public setOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfLocationData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfLocationResponses, MetafieldsSetOfLocationErrors, ThrowOnError>({
+    public static setOfLocation<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfLocationData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfLocationResponses, MetafieldsSetOfLocationErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/locations/{id}/metafields/{key}',
             ...options,
@@ -2836,8 +2000,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * The calling app's own metafields on the store, by `orderBy` (`createdAt`, `updatedAt`, `key`) and `order`, paged with `cursor`.
      */
-    public listOfStore<ThrowOnError extends boolean = true>(options?: Options<MetafieldsListOfStoreData, ThrowOnError>) {
-        return (options?.client ?? this.client).get<MetafieldsListOfStoreResponses, MetafieldsListOfStoreErrors, ThrowOnError>({
+    public static listOfStore<ThrowOnError extends boolean = true>(options?: Options<MetafieldsListOfStoreData, ThrowOnError>) {
+        return (options?.client ?? client).get<MetafieldsListOfStoreResponses, MetafieldsListOfStoreErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/store/metafields',
             ...options
@@ -2849,8 +2013,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Deletes the calling app's metafield under the key. Records no webhook event. Store tokens only (403 STORE_TOKEN_REQUIRED).
      */
-    public deleteOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfStoreData, ThrowOnError>) {
-        return (options.client ?? this.client).delete<MetafieldsDeleteOfStoreResponses, MetafieldsDeleteOfStoreErrors, ThrowOnError>({
+    public static deleteOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsDeleteOfStoreData, ThrowOnError>) {
+        return (options.client ?? client).delete<MetafieldsDeleteOfStoreResponses, MetafieldsDeleteOfStoreErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/store/metafields/{key}',
             ...options
@@ -2862,8 +2026,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * One of the calling app's own metafields on the store.
      */
-    public getOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfStoreData, ThrowOnError>) {
-        return (options.client ?? this.client).get<MetafieldsGetOfStoreResponses, MetafieldsGetOfStoreErrors, ThrowOnError>({
+    public static getOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsGetOfStoreData, ThrowOnError>) {
+        return (options.client ?? client).get<MetafieldsGetOfStoreResponses, MetafieldsGetOfStoreErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/store/metafields/{key}',
             ...options
@@ -2875,8 +2039,8 @@ export class MetafieldService extends HeyApiClient {
      *
      * Creates or replaces the calling app's metafield on the store under the key (a changed `type` too). At most 200 metafields and 50 KB of values per app on the store (409 METAFIELD_LIMIT). Store tokens only (403 STORE_TOKEN_REQUIRED). Records no webhook event.
      */
-    public setOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfStoreData, ThrowOnError>) {
-        return (options.client ?? this.client).put<MetafieldsSetOfStoreResponses, MetafieldsSetOfStoreErrors, ThrowOnError>({
+    public static setOfStore<ThrowOnError extends boolean = true>(options: Options<MetafieldsSetOfStoreData, ThrowOnError>) {
+        return (options.client ?? client).put<MetafieldsSetOfStoreResponses, MetafieldsSetOfStoreErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/store/metafields/{key}',
             ...options,
