@@ -14,7 +14,7 @@ export type ListMethod = (options: any) => Promise<{ data?: Page<unknown> | unde
 
 type OptionsOf<F extends ListMethod> = NonNullable<Parameters<F>[0]>;
 
-/** The method's query, without `cursor` (paginate sets it). */
+/** The method's query. A `cursor` in it is the page to start from; paginate sets it for every later page. */
 export type ListQuery<F extends ListMethod> = OptionsOf<F> extends { query?: infer Q } ? NonNullable<Q> : never;
 
 /** The method's other options (`path`, `headers`, …), for lists under a record such as metafields. */
