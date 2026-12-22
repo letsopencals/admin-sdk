@@ -50,7 +50,7 @@ export class WebhookSubscriptionService {
     /**
      * Create a webhook subscription
      *
-     * Subscribes the app to a topic at an HTTPS address: at most 50 subscriptions for a store token, 20 for each member's personal token, which subscribes to resource topics and `app/connection_revoked` only (no other `app*`). Members of one store may share an address; each delivery to a member's subscription is rendered with that member's access and carries `X-Opencals-Connection-Id` and `X-Opencals-User-Id`.
+     * Subscribes the app to a topic at an HTTPS address: at most 200 subscriptions for a store token, 50 for each member's personal token, which subscribes to resource topics and `app/connection_revoked` only (no other `app*`). Members of one store may share an address; each delivery to a member's subscription is rendered with that member's access and carries `X-Opencals-Connection-Id` and `X-Opencals-User-Id`.
      */
     public static create<ThrowOnError extends boolean = true>(options: Options<WebhookSubscriptionsCreateData, ThrowOnError>) {
         return (options.client ?? client).post<WebhookSubscriptionsCreateResponses, WebhookSubscriptionsCreateErrors, ThrowOnError>({
