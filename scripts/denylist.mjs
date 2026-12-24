@@ -1,7 +1,7 @@
 // What must not reach a public repository or the npm package, besides the secrets gitleaks finds.
 // The patterns are written so that this file doesn't match itself.
 
-const PUBLIC_REPOS = /^(admin-sdk|app-bridge|cli|skills|skimlint|storefront-sdk|template-[a-z-]+)$/;
+const PUBLIC_REPOS = /^(admin-sdk|app-bridge|cli|opencals-app-template|skills|skimlint|storefront-sdk|template-[a-z-]+)$/;
 const PUBLIC_HOSTS = new Set(['opencals.com', 'www.opencals.com', 'api.opencals.com', 'cdn.opencals.com', 'media.opencals.com']);
 const EXAMPLE_EMAIL_DOMAIN = /(^|\.)(example\.(com|org|net)|example|test|invalid)$/i;
 
