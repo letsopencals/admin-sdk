@@ -76,4 +76,6 @@ jobs:
         run: bash scripts/install-gitleaks.sh
 
       - run: npm ci
-      - run: npm run scan:release
+      - run: npx vitest run test/denylist.test.ts
+      # The history of a private repository isn't public, and old findings in it would hide new ones here.
+      - run: npm run scan:${{ github.event.repository.private && 'files' || 'release' }}

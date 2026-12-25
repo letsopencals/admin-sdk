@@ -171,12 +171,12 @@ OPENCALS_ADMIN_TEST_URL=https://api.opencals.com/admin/2027-01 OPENCALS_ADMIN_TE
 For maintainers. `"private": true` in `package.json` makes npm refuse to publish. It stays there until launch, and is removed in the commit that prepares the first release.
 
 1. Update the version and `CHANGELOG.md`, and merge to `main`.
-2. Run `npm run check:tarball` and `npm run scan:before-release`. The second is `scan:release` with extra terms: `RELEASE_SCAN_TERMS_FILE` names a file kept outside the repository, one term per line, and the script fails when it isn't set or holds no terms. Keep those terms out of CI, where the log would show which lines match.
+2. Run `npm run check:tarball` and `npm run scan:before-release`. The second scans the repository, its full history and the tarball, like `scan:release`, with extra terms: `RELEASE_SCAN_TERMS_FILE` names a file kept outside the repository, one term per line, and the script fails when it isn't set or holds no terms. Keep those terms out of CI, where the log would show which lines match. While the repository is private, CI scans without the history (`npm run scan:files`); once it is public, and always in the publish workflow, it scans the history too.
 3. Start the **Publish to npm** workflow by hand. It repeats the checks and stages the tarball on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token.
 4. Approve the [staged version](https://docs.npmjs.com/staged-publishing) on npm with two-factor authentication. Only then can it be installed.
 5. Create the GitHub release `v<version>` at the published commit.
 
-The first version is published by hand with `npm publish`, since a trusted publisher can only be added to a package that exists. Allow that publisher `npm stage publish` only. npm drops it if nothing is published through it within two days.
+The first version is published by hand with `npm publish`, since a trusted publisher can only be added to a package that exists. Allow that publisher `npm stage publish` only, and only from the `npm` environment. Create that environment in the repository settings on GitHub before the first run and limit its deployment branches to `main`. npm drops it if nothing is published through it within two days.
 
 ## License
 

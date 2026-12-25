@@ -33,6 +33,7 @@
 		"prepack": "npm run build",
 		"check:tarball": "node scripts/check-tarball.mjs",
 		"scan:release": "node scripts/scan-release.mjs",
+		"scan:files": "node scripts/scan-release.mjs --skip-history",
 		"scan:before-release": "node scripts/scan-release.mjs --require-terms"
 	},
 	"devDependencies": {
