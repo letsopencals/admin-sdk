@@ -843,6 +843,10 @@ export type Order = {
      * The service address of delivery bookings
      */
     deliveryAddress: Address | null;
+    /**
+     * Note for the team, never shown to the customer
+     */
+    internalNote: string | null;
     lineItems: Array<OrderLineItem>;
     appliedDiscounts: Array<OrderAppliedDiscount>;
     transactions: Array<OrderTransaction>;
@@ -1017,6 +1021,13 @@ export type CreateOrderInput = {
      * The invoice's provider; default the store's invoicing default
      */
     invoiceProvider?: 'stripe' | 'cash' | 'bank_transfer' | 'shopify' | 'stripe_invoice' | 'no_payment_required';
+};
+
+export type UpdateOrderInput = {
+    /**
+     * Note for the team; null or a blank text clears it
+     */
+    internalNote?: string | null;
 };
 
 export type MarkOrderPaidInput = {
@@ -3350,6 +3361,41 @@ export type OrdersGetResponses = {
 };
 
 export type OrdersGetResponse = OrdersGetResponses[keyof OrdersGetResponses];
+
+export type OrdersUpdateData = {
+    body: UpdateOrderInput;
+    path: {
+        /**
+         * Order id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/orders/{id}';
+};
+
+export type OrdersUpdateErrors = {
+    /**
+     * VALIDATION_FAILED
+     */
+    400: Error;
+    /**
+     * MISSING_PERMISSION
+     */
+    403: Error;
+    /**
+     * ORDER_NOT_FOUND (also for an order outside the app’s scope, or a deleted one)
+     */
+    404: Error;
+};
+
+export type OrdersUpdateError = OrdersUpdateErrors[keyof OrdersUpdateErrors];
+
+export type OrdersUpdateResponses = {
+    200: Order;
+};
+
+export type OrdersUpdateResponse = OrdersUpdateResponses[keyof OrdersUpdateResponses];
 
 export type OrdersPreviewData = {
     body: PreviewOrderInput;

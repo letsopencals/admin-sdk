@@ -1667,6 +1667,83 @@
             "App token": []
           }
         ]
+      },
+      "patch": {
+        "operationId": "orders_update",
+        "summary": "Update an order",
+        "description": "Changes the order's internal note, which only the team sees. Nothing is sent to the customer and no webhook goes out. The order must be in the app’s orders.edit scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MISSING_PERMISSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ORDER_NOT_FOUND (also for an order outside the app’s scope, or a deleted one)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
       }
     },
     "/orders/preview": {
@@ -12190,6 +12267,12 @@
               }
             ]
           },
+          "internalNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Note for the team, never shown to the customer",
+            "example": "Pays by bank transfer"
+          },
           "lineItems": {
             "type": "array",
             "items": {
@@ -12272,6 +12355,7 @@
           "customerDetails",
           "billingAddress",
           "deliveryAddress",
+          "internalNote",
           "lineItems",
           "appliedDiscounts",
           "transactions",
@@ -12644,6 +12728,17 @@
         "required": [
           "lineItems"
         ]
+      },
+      "UpdateOrderInput": {
+        "type": "object",
+        "properties": {
+          "internalNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Note for the team; null or a blank text clears it",
+            "maxLength": 5000
+          }
+        }
       },
       "MarkOrderPaidInput": {
         "type": "object",
