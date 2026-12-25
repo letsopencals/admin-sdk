@@ -53,6 +53,7 @@ jobs:
     needs: pack
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: npm
     permissions:
       id-token: write
     steps:
