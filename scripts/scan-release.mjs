@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// Scans what would become public, the repository's files and the unpacked npm tarball, with gitleaks and the denylist.
+// Scans what would become public, the repository's files, its history and the unpacked npm tarball, with gitleaks and
+// the denylist.
 // Prints file, line and kind, never the matched text.
 //   npm run scan:release
 // RELEASE_SCAN_TERMS_FILE names a file outside the repository with more words to refuse, one per line.
+// `npm run scan:before-release`, run by hand, is the same scan and fails when that file isn't set (--require-terms).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { scanText, termRules } from './denylist.mjs';
+import { historyTexts } from './history.mjs';
 import { listFiles, packAndUnpack, root } from './pack.mjs';
 
 /** Tracked files and new ones that aren't ignored, so a leak is found before it is committed. */
@@ -23,6 +26,7 @@ function copyRepositoryFiles(target) {
 
 function readExtraRules() {
 	const file = process.env.RELEASE_SCAN_TERMS_FILE;
+	if (!file && process.argv.includes('--require-terms')) throw new Error('RELEASE_SCAN_TERMS_FILE is not set');
 	if (!file) {
 		console.log('RELEASE_SCAN_TERMS_FILE is not set: no extra terms are checked.');
 		return [];
@@ -33,7 +37,7 @@ function readExtraRules() {
 }
 
 /** The scanned folder can't weaken the scan: its own gitleaks config, ignore file and allow comments are not used. */
-function gitleaks(workDir, target) {
+function gitleaks(workDir, target, source = ['dir', target]) {
 	const config = join(workDir, 'gitleaks.toml');
 	const report = join(workDir, 'gitleaks.json');
 	const noIgnores = join(workDir, 'no-ignores');
@@ -43,14 +47,14 @@ function gitleaks(workDir, target) {
 	const { error, status, stderr } = spawnSync(
 		'gitleaks',
 		[
-			...['dir', target, '--config', config, '--gitleaks-ignore-path', noIgnores, '--ignore-gitleaks-allow'],
+			...[...source, '--config', config, '--gitleaks-ignore-path', noIgnores, '--ignore-gitleaks-allow'],
 			...['--redact', '--no-banner', '--exit-code', '0', '--report-format', 'json', '--report-path', report],
 		],
 		{ encoding: 'utf8' },
 	);
 	if (error || status !== 0 || !existsSync(report)) throw new Error(`gitleaks did not run: ${error?.message ?? stderr}`);
-	return JSON.parse(readFileSync(report, 'utf8')).map(({ File, StartLine, RuleID }) => ({
-		file: relative(target, File),
+	return JSON.parse(readFileSync(report, 'utf8')).map(({ File, StartLine, RuleID, Commit }) => ({
+		file: Commit ? `history commit ${Commit.slice(0, 12)} ${File}` : relative(target, File),
 		line: StartLine,
 		kind: `gitleaks ${RuleID}`,
 	}));
@@ -64,6 +68,21 @@ function denylist(target, extraRules) {
 	]);
 }
 
+function historyFindings(workDir, extraRules) {
+	return [
+		...gitleaks(workDir, root, ['git', root, '--log-opts=--all -m']),
+		...historyTexts(root).flatMap(({ place, text }) =>
+			scanText(text, extraRules).map((finding) => ({ file: place, ...finding })),
+		),
+	];
+}
+
+function printFindings(name, findings) {
+	console.log(`${name}, ${findings.length} findings`);
+	for (const { file, line, kind } of findings) console.log(`  ${file}:${line} ${kind}`);
+	if (findings.length) process.exitCode = 1;
+}
+
 const extraRules = readExtraRules();
 const { dir, packageDir } = packAndUnpack();
 
@@ -75,11 +94,9 @@ try {
 		['repository', repository],
 		['tarball', packageDir],
 	]) {
-		const findings = [...gitleaks(dir, target), ...denylist(target, extraRules)];
-		console.log(`${name}: ${listFiles(target).length} files, ${findings.length} findings`);
-		for (const { file, line, kind } of findings) console.log(`  ${file}:${line} ${kind}`);
-		if (findings.length) process.exitCode = 1;
+		printFindings(`${name}: ${listFiles(target).length} files`, [...gitleaks(dir, target), ...denylist(target, extraRules)]);
 	}
+	printFindings('history', historyFindings(dir, extraRules));
 } finally {
 	rmSync(dir, { recursive: true, force: true });
 }
