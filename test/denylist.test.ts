@@ -34,6 +34,8 @@ describe('release denylist', () => {
 		['email address', join('someone', '@gmail.com')],
 		['email address', join('someone', '@opencals.com')],
 		['Opencals credential', join('oca', '_', 'a1b2c3d4e5f6a7b8c9d0')],
+		['Opencals credential', join('odc', '_', 'a1b2c3d4e5f6a7b8c9d0')],
+		['Opencals credential', join('odt', '_', 'a1b2c3d4e5f6a7b8c9d0')],
 		['decision or finding number', join('decision ', '905')],
 		['decision or finding number', join('X-', '12')],
 	])('finds: %s', (kind, text) => {
@@ -54,6 +56,7 @@ describe('release denylist', () => {
 		'https://api.opencals.com/users/someone/bookings',
 		join('Merge pull request #1 from letsopencals', '/fix/some-branch'),
 		join('GitHub <noreply', '@github.com>'),
+		join('dependabot[bot] <support', '@github.com>'),
 	])('allows: %s', (text) => {
 		expect(scanText(text)).toEqual([]);
 	});

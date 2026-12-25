@@ -3,6 +3,7 @@
 
 const PUBLIC_REPOS = /^(admin-sdk|app-bridge|cli|opencals-app-template|skills|skimlint|storefront-sdk|template-[a-z-]+)$/;
 const PUBLIC_HOSTS = new Set(['opencals.com', 'www.opencals.com', 'api.opencals.com', 'cdn.opencals.com', 'media.opencals.com']);
+const PUBLIC_EMAILS = new Set(['git@github.com', 'support@github.com']);
 const PUBLIC_EMAIL_DOMAIN = /(^|\.)(example\.(com|org|net)|example|test|invalid|users\.noreply\.github\.com)$/i;
 
 const UUID_START = '[\\da-f]{8}-(?:[\\da-f]{4}-){3}';
@@ -40,9 +41,9 @@ const RULES = [
 	{
 		kind: 'email address',
 		pattern: /[\w.%+-]+@([a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,})\b/gi,
-		allow: (match) => match[0] === 'git@github.com' || PUBLIC_EMAIL_DOMAIN.test(match[1]) || isGitHubCommitter(match),
+		allow: (match) => PUBLIC_EMAILS.has(match[0]) || PUBLIC_EMAIL_DOMAIN.test(match[1]) || isGitHubCommitter(match),
 	},
-	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|spk|whsec)_[\w-]{16,}/g },
+	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|odc|odt|spk|whsec)_[\w-]{16,}/g },
 	{ kind: 'decision or finding number', pattern: /\b(?:decisions?|findings?|ADR|STP)[ #-]*\d+/gi },
 	{ kind: 'decision or finding number', pattern: /\b(?:X|PKG|SEC|DT|FIX)-?\d{1,3}\b/g },
 ];
