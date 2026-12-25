@@ -8,6 +8,10 @@ export type Store = {
     id: string;
     name: string | null;
     /**
+     * The store's contact email, else its sender address; null when it has neither. The ORGANIZER of the store's calendar invites
+     */
+    email: string | null;
+    /**
      * The store's Opencals domain
      */
     domain: string | null;
@@ -32,6 +36,10 @@ export type Store = {
      */
     locales: Array<string>;
     createdAt: string;
+    /**
+     * The storefront logo's image URL, as the storefront shows it and the store's emails carry it; null when the store has none
+     */
+    logoUrl: string | null;
 };
 
 export type WebhookSubscription = {
@@ -128,19 +136,31 @@ export type ProductVariantSummary = {
     duration: number | null;
 };
 
-export type ProductSummary = {
+export type AppointmentProduct = {
     /**
      * The product id, shared by all its variants
      */
     id: string;
     title: string | null;
     variant: ProductVariantSummary;
+    /**
+     * The variant's slug. Null unless the app holds services.view
+     */
+    slug: string | null;
+    /**
+     * The variant's description. Null unless the app holds services.view
+     */
+    description: string | null;
 };
 
-export type StaffMemberSummary = {
+export type AppointmentStaffMember = {
     id: string;
     firstName: string | null;
     lastName: string | null;
+    /**
+     * The staff member's account email, as `GET /team/members` shows it: null unless the app holds team.view, and null for a staff profile with no member account in the store
+     */
+    email: string | null;
 };
 
 export type LocationSummary = {
@@ -165,7 +185,13 @@ export type AppointmentPlace = {
     country: string | null;
 };
 
-export type CustomerSummary = {
+export type MarketingConsent = {
+    email: 'not_subscribed' | 'subscribed' | 'unsubscribed';
+    sms: 'not_subscribed' | 'subscribed' | 'unsubscribed';
+    whatsapp: 'not_subscribed' | 'subscribed' | 'unsubscribed';
+};
+
+export type AppointmentCustomer = {
     id: string;
     /**
      * Null unless the app holds customers.view covering this customer
@@ -183,6 +209,14 @@ export type CustomerSummary = {
      * Null unless the app holds customers.view covering this customer
      */
     phone: string | null;
+    /**
+     * Null unless the app holds customers.view covering the booking's customer
+     */
+    language: Locale | null;
+    /**
+     * Null unless the app holds customers.view covering the booking's customer. Consent is kept on the customer's saved addresses: null for a customer with none; a channel with nothing recorded is `not_subscribed`
+     */
+    marketingConsent: MarketingConsent | null;
 };
 
 export type Address = {
@@ -224,6 +258,25 @@ export type OrderSummary = {
     cancelledAt: string | null;
 };
 
+export type OrderBillingAddress = {
+    firstName: string | null;
+    lastName: string | null;
+    companyName: string | null;
+    /**
+     * VAT or other tax registration id
+     */
+    taxRegistrationId: string | null;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    state: string | null;
+    postalCode: string | null;
+    /**
+     * ISO 3166-1 alpha-2 country code
+     */
+    country: string | null;
+};
+
 export type AppointmentPrice = {
     quantity: number;
     /**
@@ -244,6 +297,14 @@ export type AppointmentAddOn = {
     id: string;
     addOnId: string;
     title: string | null;
+    /**
+     * The add-on's slug. Null unless the app holds services.view
+     */
+    slug: string | null;
+    /**
+     * The add-on's price in the store's currency, as `GET /add-ons/{id}` shows it. Null unless the app holds services.view
+     */
+    price: Money | null;
     quantity: number;
 };
 
@@ -255,6 +316,23 @@ export type AppointmentGuest = {
     email: string | null;
 };
 
+export type AppointmentAnswerFile = {
+    id: string;
+    filename: string | null;
+    /**
+     * MIME type
+     */
+    mime: string | null;
+    /**
+     * Size in bytes
+     */
+    size: number | null;
+    /**
+     * A signed download link that expires one hour after the read; read the appointment again for a fresh one. Null when the file was never uploaded
+     */
+    url: string | null;
+};
+
 export type AppointmentAnswer = {
     /**
      * The question answered; it stays after the question is deleted (the question then reads 404). Null for answers whose question is gone from the database
@@ -262,6 +340,19 @@ export type AppointmentAnswer = {
     questionId: string | null;
     question: string;
     answer: string | null;
+    /**
+     * Files uploaded as the answer
+     */
+    files: Array<AppointmentAnswerFile>;
+};
+
+export type StoreSummary = {
+    id: string;
+    name: string | null;
+    /**
+     * The store's Opencals domain
+     */
+    domain: string | null;
 };
 
 export type Appointment = {
@@ -296,16 +387,28 @@ export type Appointment = {
     } | null;
     reminderSentAt: string | null;
     calendar: AppointmentCalendar;
-    product: ProductSummary | null;
-    staffMember: StaffMemberSummary | null;
+    product: AppointmentProduct | null;
+    staffMember: AppointmentStaffMember | null;
     location: LocationSummary | null;
     place: AppointmentPlace;
-    customer: CustomerSummary | null;
+    customer: AppointmentCustomer | null;
     /**
      * The service address of a delivery booking; null unless the app holds customers.view covering the booking's customer
      */
     deliveryAddress: Address | null;
     order: OrderSummary | null;
+    /**
+     * Who the booking's order is billed to, as `GET /orders/{id}` shows it: null without an order or a billing address, and null unless the app holds orders.view covering the order and customers.view covering the order's customer
+     */
+    billingAddress: OrderBillingAddress | null;
+    /**
+     * The order's id on the store's platform (Shopify); null when it has none
+     */
+    externalOrderId: string | null;
+    /**
+     * The order's name on the store's platform (Shopify); null when it has none
+     */
+    externalOrderName: string | null;
     /**
      * Null while the booking has no order
      */
@@ -314,6 +417,7 @@ export type Appointment = {
     guests: Array<AppointmentGuest>;
     checkoutAnswers: Array<AppointmentAnswer>;
     feedbackAnswers: Array<AppointmentAnswer>;
+    store: StoreSummary;
     createdAt: string;
     updatedAt: string | null;
 };
@@ -561,6 +665,26 @@ export type UpdateCustomerInput = {
     marketingConsent?: MarketingConsentInput;
 };
 
+export type CustomerSummary = {
+    id: string;
+    /**
+     * Null unless the app holds customers.view covering this customer
+     */
+    firstName: string | null;
+    /**
+     * Null unless the app holds customers.view covering this customer
+     */
+    lastName: string | null;
+    /**
+     * Null unless the app holds customers.view covering this customer
+     */
+    email: string | null;
+    /**
+     * Null unless the app holds customers.view covering this customer
+     */
+    phone: string | null;
+};
+
 export type OrderCustomerDetails = {
     /**
      * Null unless the app holds customers.view covering this customer
@@ -580,23 +704,19 @@ export type OrderCustomerDetails = {
     phone: string | null;
 };
 
-export type OrderBillingAddress = {
+export type ProductSummary = {
+    /**
+     * The product id, shared by all its variants
+     */
+    id: string;
+    title: string | null;
+    variant: ProductVariantSummary;
+};
+
+export type StaffMemberSummary = {
+    id: string;
     firstName: string | null;
     lastName: string | null;
-    companyName: string | null;
-    /**
-     * VAT or other tax registration id
-     */
-    taxRegistrationId: string | null;
-    addressLine1: string | null;
-    addressLine2: string | null;
-    city: string | null;
-    state: string | null;
-    postalCode: string | null;
-    /**
-     * ISO 3166-1 alpha-2 country code
-     */
-    country: string | null;
 };
 
 export type OrderLineAppointment = {
@@ -2221,6 +2341,29 @@ export type UpdateDiscountInput = {
     title?: string;
     kind?: 'automatic' | 'code';
     valueType?: 'percentage' | 'fixed_amount' | 'time';
+    /**
+     * A money credit only: sets the balance left (replaces it, a new period). Doesn't change `status`: send `status` too to reactivate
+     */
+    creditBalance?: string;
+    /**
+     * A time credit only: sets the balance left in seconds, whole minutes (replaces it, a new period). Doesn't change `status`: send `status` too to reactivate
+     */
+    creditDuration?: number;
+};
+
+export type AdjustDiscountInput = {
+    /**
+     * A money credit: the amount added to the balance (negative takes off; the balance stops at 0)
+     */
+    creditBalanceDelta?: string;
+    /**
+     * A time credit: the seconds added to the balance, whole minutes (negative takes off; the balance stops at 0)
+     */
+    creditDurationDelta?: number;
+    /**
+     * Why, kept in the credit's history
+     */
+    note?: string;
 };
 
 export type DiscountCode = {
@@ -5237,6 +5380,10 @@ export type DiscountsListData = {
          */
         query?: string;
         /**
+         * A live code, matched exactly but case-insensitively (surrounding spaces are ignored): the one discount that uses it, or none. Unlike `query`, `CREDIT-1` never matches `CREDIT-10`
+         */
+        code?: string;
+        /**
          * Any of these statuses
          */
         status?: Array<'active' | 'disabled'>;
@@ -5364,7 +5511,7 @@ export type DiscountsUpdateData = {
 
 export type DiscountsUpdateErrors = {
     /**
-     * VALIDATION_FAILED, DISCOUNT_CREDIT_VALUE_LOCKED
+     * VALIDATION_FAILED (also the other kind of credit's balance field), DISCOUNT_CREDIT_VALUE_LOCKED
      */
     400: Error;
     /**
@@ -5372,7 +5519,7 @@ export type DiscountsUpdateErrors = {
      */
     404: Error;
     /**
-     * DISCOUNT_CODE_TAKEN: another discount uses a code (`details.codes`)
+     * DISCOUNT_CODE_TAKEN: another discount uses a code (`details.codes`); DISCOUNT_NOT_CREDIT: a balance for a discount that is not a credit
      */
     409: Error;
 };
@@ -5384,6 +5531,41 @@ export type DiscountsUpdateResponses = {
 };
 
 export type DiscountsUpdateResponse = DiscountsUpdateResponses[keyof DiscountsUpdateResponses];
+
+export type DiscountsAdjustData = {
+    body: AdjustDiscountInput;
+    path: {
+        /**
+         * Discount id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/discounts/{id}/adjust';
+};
+
+export type DiscountsAdjustErrors = {
+    /**
+     * VALIDATION_FAILED: the other kind of credit's field, none, zero, or a balance past what a credit holds
+     */
+    400: Error;
+    /**
+     * DISCOUNT_NOT_FOUND
+     */
+    404: Error;
+    /**
+     * DISCOUNT_NOT_CREDIT: the discount is not a credit
+     */
+    409: Error;
+};
+
+export type DiscountsAdjustError = DiscountsAdjustErrors[keyof DiscountsAdjustErrors];
+
+export type DiscountsAdjustResponses = {
+    200: Discount;
+};
+
+export type DiscountsAdjustResponse = DiscountsAdjustResponses[keyof DiscountsAdjustResponses];
 
 export type DiscountsListCodesData = {
     body?: never;

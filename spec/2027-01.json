@@ -5925,7 +5925,7 @@
       "get": {
         "operationId": "discounts_list",
         "summary": "List discounts",
-        "description": "The store's discounts, newest first by default: `orderBy` (`createdAt`, `title`) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the title and the live codes; `status[]` and `kind[]` keep any of the values given.",
+        "description": "The store's discounts, newest first by default: `orderBy` (`createdAt`, `title`) and `order` (`asc`, `desc`), paged with `cursor`. `query` searches the title and the live codes; `code` finds the discount that uses exactly that live code (case-insensitive); `status[]` and `kind[]` keep any of the values given.",
         "parameters": [
           {
             "name": "limit",
@@ -5983,6 +5983,17 @@
             "schema": {
               "maxLength": 255,
               "example": "SUMMER",
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "description": "A live code, matched exactly but case-insensitively (surrounding spaces are ignored): the one discount that uses it, or none. Unlike `query`, `CREDIT-1` never matches `CREDIT-10`",
+            "schema": {
+              "maxLength": 64,
+              "example": "WELCOME10",
               "type": "string"
             }
           },
@@ -6168,7 +6179,7 @@
       "patch": {
         "operationId": "discounts_update",
         "summary": "Update a discount",
-        "description": "Only the fields sent change, checked on the whole discount. A new `valueType` needs its `value` or `duration`. `codes` replaces the live codes. A credit's `value`, `duration` and `valueType` can't change here (the credits API resets the balance). Records `discounts/updated` when a shown field or a code changed.",
+        "description": "Only the fields sent change, checked on the whole discount. A new `valueType` needs its `value` or `duration`. `codes` replaces the live codes. A credit's `value`, `duration` and `valueType` can't change. A credit's balance is set (replaced, not added) with `creditBalance` on a money credit or `creditDuration` on a time credit. A new balance starts a new period (an order cancelled later gives back only what it drew since) and records the amount added in the credit history; the balance it already has, with no status change, records nothing. It leaves `status` as it is: send `status: active` in the same request to reactivate. `status: disabled` on an active credit also records the deactivation in its history. A balance is not safe to resend blindly: a timed-out request may have committed, and an order may have spent from the new balance since, so resending would erase that spending; GET the discount before resending. Records `discounts/updated` when a shown field or a code changed.",
         "parameters": [
           {
             "name": "id",
@@ -6203,7 +6214,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED, DISCOUNT_CREDIT_VALUE_LOCKED",
+            "description": "VALIDATION_FAILED (also the other kind of credit's balance field), DISCOUNT_CREDIT_VALUE_LOCKED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6223,7 +6234,7 @@
             }
           },
           "409": {
-            "description": "DISCOUNT_CODE_TAKEN: another discount uses a code (`details.codes`)",
+            "description": "DISCOUNT_CODE_TAKEN: another discount uses a code (`details.codes`); DISCOUNT_NOT_CREDIT: a balance for a discount that is not a credit",
             "content": {
               "application/json": {
                 "schema": {
@@ -6264,6 +6275,85 @@
           },
           "404": {
             "description": "DISCOUNT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/discounts/{id}/adjust": {
+      "post": {
+        "operationId": "discounts_adjust",
+        "summary": "Adjust a credit",
+        "description": "Adds a signed amount to a credit's balance: `creditBalanceDelta` (a decimal string) on a money credit, `creditDurationDelta` (seconds, whole minutes) on a time credit, never zero. The balance stops at 0, and the adjustment applied is kept in the credit history with `note`. It is not idempotent: a retried request adjusts again, so after a timeout GET the discount and compare its balance before retrying. Records `discounts/updated` when the balance moved.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Discount id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustDiscountInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Discount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: the other kind of credit's field, none, zero, or a balance past what a credit holds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "DISCOUNT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "DISCOUNT_NOT_CREDIT: the discount is not a credit",
             "content": {
               "application/json": {
                 "schema": {
@@ -9827,7 +9917,7 @@
   },
   "info": {
     "title": "Opencals Admin API",
-    "description": "# Opencals Admin API\n\nThe Admin API is how an app installed on an Opencals store reads and changes that store's data.\n\n## Authentication\n\nSend an app token as a bearer token (`Authorization: Bearer oca_…`) or in `X-Api-Key`. A token belongs to one installation on one store and can do what the store granted the app.\n\nApps get tokens with OAuth 2.0. The authorization server's metadata is at `/.well-known/oauth-authorization-server`. The token endpoint, `POST /oauth/token`, authenticates the app with its client ID and secret (`client_secret_basic` or `client_secret_post`) and answers RFC 6749 errors (`{ \"error\", \"error_description\" }`), not the error body below.\n\n- **Authorization code with PKCE.** Send the merchant to the `authorization_endpoint` with `client_id`, `redirect_uri` (exactly one of the app's redirect URLs), `response_type=code`, `scope` (exactly the app's requested permissions, space-separated), `state`, `code_challenge` and `code_challenge_method=S256`, plus `access=store` or `access=personal` when the app declares both access modes. The merchant picks a store and approves; the redirect carries `code`, `state` and `iss`. A code lives 60 seconds and works once. Exchanging it (`grant_type=authorization_code`, `code`, `redirect_uri`, `code_verifier`) answers `{ access_token, token_type: \"Bearer\", scope, store: { id, domain }, access: \"store\" }`: a store token that doesn't expire. Authorizing the same store again mints a new one, and the previous one stops 10 minutes later.\n- **Client credentials.** `grant_type=client_credentials` with `store` (its id or domain) answers a store token for one hour (`expires_in: 3600`), for a store that installed the app with store access on. Each one replaces the app's previous client-credentials token for that store 5 minutes later; at most 6 are minted per store per hour.\n- `POST /oauth/revoke` (RFC 7009) revokes one of the app's tokens.\n\n### Personal tokens\n\nAn app with personal access acts as the team member who connects it. With `access=personal`, the member approves on the same page and the exchange answers `access: \"personal\"` and `user: { id, name, appAccess }` (`email` too when the member consented to `team.view`); `scope` is what the token acts with now. A personal token doesn't expire; connecting again mints a new one and the previous one stops 10 minutes later.\n\nWhat it may do depends on the member's level on the app (`appAccess`, set per role by the store). At `personal` it acts with the keys the store granted the app, the member consented to and the member's role holds, all three, at the member's own reach (their own records where their role says Own, their locations). At `store` and `manage` it acts with the keys the store granted and the member consented to, on every record and location. Every request reads the member's access again, so a role or location change applies at once. When the member's role has no level on the app any more the answer is `403 APP_ACCESS_DENIED`; when the member leaves or is suspended, the connection ends and its tokens stop working. A password reset doesn't end it. `GET /connection` returns the connection, its level and keys; a store token gets `403 PERSONAL_TOKEN_REQUIRED` there. A personal token's webhook subscriptions are its own and deliver only what that member can see.\n\nWhen a connection ends (the member or the store disconnects it, the member leaves, is suspended or loses access through their role, the store turns personal access off, or the app is uninstalled), `app/connection_revoked` goes to that connection's own subscriptions to it and to the installation's store-token subscriptions to it. It's the one `app/*` topic a personal token may subscribe to. `data` is `{ connectionId, userId, connectionVersion, reason }`, `reason` one of `disconnected`, `member_ended`, `member_suspended`, `role_changed`, `personal_access_off`, `uninstalled` and `user_deleted`. `role_changed` covers any narrowing of the member's access that ends the connection: their role or its level on the app, their locations, an owner demoted, or their account deactivated or banned. The headers carry `X-Opencals-Connection-Id` and `X-Opencals-User-Id`. A store-token subscription gets it for the installation's own connections only, never another app's, with the member's `userId` and the `reason`; it needs no permission key because the connections are the app's own. It's sent only while the connection is still revoked at `connectionVersion`, so a reconnect before the delivery cancels it; ignore a `connectionVersion` older than one you already stored.\n\nA token stops working (`401 INVALID_APP_TOKEN`) when it's revoked or expired, when the app is uninstalled, deleted or blocked, or when the store turns the app's store access off.\n\n## Uninstalling and compliance webhooks\n\nAn app can uninstall itself: `DELETE /installation` with a store token (a personal token gets `403 STORE_TOKEN_REQUIRED`). Every token of the installation stops at once, members' connections end, its webhook subscriptions are deleted and `app/uninstalled` is sent. A personal token ends only its own connection, with `DELETE /connection`. After either, the token gets `401`; a second uninstall sent while the first is still running may get `409 APP_NOT_INSTALLED`.\n\n48 hours after an uninstall, unless the store installs the app again first, Opencals erases what it kept for the app in that store (members' connections, requests and the app's metafields) and the installation's status becomes `redacted`. A later install starts clean.\n\nTwo compliance webhooks go to the app's compliance URL (set by its organization), never to webhook subscriptions, and can't be subscribed to. They're signed like other webhooks with the app's signing secret and carry ids only:\n\n- `shop/redact`, `data: { store: { id }, installation: { id } }`: the store's data was erased for the app, 48 hours after the uninstall. Delete what you hold for that store. It's sent only while the installation is still erased: a reinstall cancels a pending or failed delivery.\n- `customers/redact`, `data: { customer: { id }, store: { id } }`: a customer's personal data was erased. Sent to each installation in the store that was granted `customers.view`, installed or uninstalled and not yet erased. Delete what you hold about that customer.\n\nA compliance URL that keeps failing is marked failing, then turned off after about 24 hours, like other webhook addresses; the organization sees it in the app's events. Saving the compliance URL in the app's settings turns it back on and sends again what failed meanwhile, for events still kept (30 days).\n\n## Metafields\n\nAn app can keep its own values on the store's records: `GET|PUT|DELETE /<owner>/{id}/metafields/{key}` for `appointments`, `customers`, `orders`, `products`, `staff-members` and `locations`, `/store/metafields/{key}` for the store, and `GET /<owner>/{id}/metafields` to list them. An app only ever sees its own metafields.\n\n- **Access:** the record's view key for reading and writing (`appointments.view`, `customers.view`, `orders.view`, `services.view` for products, `staff_profiles.view`, `locations.view`). A record the token can't view answers that record's own 404. Store metafields need no key; a personal token may read them, and writing them needs a store token (`403 STORE_TOKEN_REQUIRED`).\n- **PUT** `{ type, value }` creates or replaces (the type may change). Types: `string`, `integer` (a safe integer), `decimal` (a numeric string such as `\"12.50\"`), `boolean`, `date_time` (ISO 8601) and `json` (at most 100 levels deep).\n- **Errors:** `422 METAFIELD_INVALID` for a key that isn't 1 to 64 of `a-z`, `0-9`, `_`, `.` and `-` (on every route with a key, reads and deletes included), a value that doesn't match its type or JSON nested too deep; `422 METAFIELD_TOO_LARGE` for a value over 16 KB as JSON; `409 METAFIELD_LIMIT` past 200 metafields or 50 KB of values per app on one record; `404 METAFIELD_NOT_FOUND`; `409 METAFIELD_BUSY` when the write waited more than 5 seconds for another write to the record, or hit a deadlock (nothing written, safe to retry); `409 APP_NOT_INSTALLED` when the app was uninstalled meanwhile.\n- Writes and deletes send no webhook, neither a metafield topic nor the record's own.\n- A record's metafields go when the record is deleted, and a customer's erasure removes every app's metafields on the customer and on their appointments and orders. Uninstalled apps' metafields are erased with the rest of the store's data, 48 hours after the uninstall.\n\n## Versions\n\nEvery path starts with a dated version: `/admin/2027-01/store`. A version that doesn't exist answers `404` and a retired one `410`, both with the code `API_VERSION_UNSUPPORTED`. A path under a served version that matches no route answers `404 NOT_FOUND` in the error body below.\n\n## Errors\n\nEvery response with a status of 400 or more has this body:\n\n```json\n{ \"error\": { \"code\": \"MISSING_PERMISSION\", \"message\": \"…\", \"details\": { \"requires\": \"appointments.view\" }, \"requestId\": \"…\" } }\n```\n\n`code` is stable; `message` is for people. `details` is `null` when there are none. Every response carries `X-Request-Id` (yours, if you send a safe one), and the error body repeats it.\n\nFields a route doesn't declare are ignored. A declared field with a bad value is `400 VALIDATION_FAILED` with `details: [{ field, issue }]`.\n\n## Lists\n\nLists take `?limit=` (1–250, default 50) and answer `{ \"data\": [...], \"pageInfo\": { \"nextCursor\": \"…\", \"hasNextPage\": true } }`. Pass `nextCursor` as `?cursor=` with the same filters for the next page; on the last page it is `null`.\n\n## Rate limits\n\nEach installation has a bucket of 40 that drains by 2 a second; most requests take 1. A personal token takes from its member's own bucket of the same size and from one the installation's personal tokens share, four times as large. `X-Opencals-Rate-Limit: <used>/40` is on every response (the member's bucket, for a personal token). Over the limit the answer is `429 RATE_LIMITED` with `Retry-After` in seconds.\n\n## Money\n\nAmounts are `{ \"amount\": \"85.00\", \"currencyCode\": \"GBP\" }`: a decimal string with two decimals. `currencyCode` is `null` when the store has no currency set.\n\n## Products and variants\n\nA product (service) has one or more variants, and a booking is always for one variant. A booking's `product` is `{ \"id\", \"title\", \"variant\": { \"id\", \"title\", \"duration\" } }`: `product.id` is the product, `product.variant.id` the variant booked. Inputs that book take the variant id (`slot.productVariantId`). List filters take either: `products` matches every variant of a product, `productVariants` matches the variants given.\n",
+    "description": "# Opencals Admin API\n\nThe Admin API is how an app installed on an Opencals store reads and changes that store's data.\n\n## Authentication\n\nSend an app token as a bearer token (`Authorization: Bearer oca_…`) or in `X-Api-Key`. A token belongs to one installation on one store and can do what the store granted the app.\n\nApps get tokens with OAuth 2.0. The authorization server's metadata is at `/.well-known/oauth-authorization-server`. The token endpoint, `POST /oauth/token`, authenticates the app with its client ID and secret (`client_secret_basic` or `client_secret_post`) and answers RFC 6749 errors (`{ \"error\", \"error_description\" }`), not the error body below.\n\n- **Authorization code with PKCE.** Send the merchant to the `authorization_endpoint` with `client_id`, `redirect_uri` (exactly one of the app's redirect URLs), `response_type=code`, `scope` (exactly the app's requested permissions, space-separated), `state`, `code_challenge` and `code_challenge_method=S256`, plus `access=store` or `access=personal` when the app declares both access modes. The merchant picks a store and approves; the redirect carries `code`, `state` and `iss`. A code lives 60 seconds and works once. Exchanging it (`grant_type=authorization_code`, `code`, `redirect_uri`, `code_verifier`) answers `{ access_token, token_type: \"Bearer\", scope, store: { id, domain }, access: \"store\" }`: a store token that doesn't expire. Authorizing the same store again mints a new one, and the previous one stops 10 minutes later.\n- **Client credentials.** `grant_type=client_credentials` with `store` (its id or domain) answers a store token for one hour (`expires_in: 3600`), for a store that installed the app with store access on. Each one replaces the app's previous client-credentials token for that store 5 minutes later; at most 6 are minted per store per hour.\n- `POST /oauth/revoke` (RFC 7009) revokes one of the app's tokens.\n\n### Personal tokens\n\nAn app with personal access acts as the team member who connects it. With `access=personal`, the member approves on the same page and the exchange answers `access: \"personal\"` and `user: { id, name, appAccess }` (`email` too when the member consented to `team.view`); `scope` is what the token acts with now. A personal token doesn't expire; connecting again mints a new one and the previous one stops 10 minutes later.\n\nWhat it may do depends on the member's level on the app (`appAccess`, set per role by the store). At `personal` it acts with the keys the store granted the app, the member consented to and the member's role holds, all three, at the member's own reach (their own records where their role says Own, their locations). At `store` and `manage` it acts with the keys the store granted and the member consented to, on every record and location. Every request reads the member's access again, so a role or location change applies at once. When the member's role has no level on the app any more the answer is `403 APP_ACCESS_DENIED`; when the member leaves or is suspended, the connection ends and its tokens stop working. A password reset doesn't end it. `GET /connection` returns the connection, its level and keys; a store token gets `403 PERSONAL_TOKEN_REQUIRED` there. A personal token's webhook subscriptions are its own and deliver only what that member can see.\n\nWhen a connection ends (the member or the store disconnects it, the member leaves, is suspended or loses access through their role, the store turns personal access off, or the app is uninstalled), `app/connection_revoked` goes to that connection's own subscriptions to it and to the installation's store-token subscriptions to it. It's the one `app/*` topic a personal token may subscribe to. `data` is `{ connectionId, userId, connectionVersion, reason }`, `reason` one of `disconnected`, `member_ended`, `member_suspended`, `role_changed`, `personal_access_off`, `uninstalled` and `user_deleted`. `role_changed` covers any narrowing of the member's access that ends the connection: their role or its level on the app, their locations, an owner demoted, or their account deactivated or banned. The headers carry `X-Opencals-Connection-Id` and `X-Opencals-User-Id`. A store-token subscription gets it for the installation's own connections only, never another app's, with the member's `userId` and the `reason`; it needs no permission key because the connections are the app's own. It's sent only while the connection is still revoked at `connectionVersion`, so a reconnect before the delivery cancels it; ignore a `connectionVersion` older than one you already stored.\n\nA token stops working (`401 INVALID_APP_TOKEN`) when it's revoked or expired, when the app is uninstalled, deleted or blocked, or when the store turns the app's store access off.\n\n### Embedded apps\n\nAn app marked embedded in its organization's settings opens inside the dashboard, in a frame on its app URL. To tell the app who opened it, the dashboard passes it a session token: a JWT (compact JWS) signed with ES256, `typ` `opencals-session+jwt`, valid for 60 seconds. Verify it against the keys at `/oauth/jwks` (the metadata's `jwks_uri`), with `aud` equal to your client ID, `iss` equal to the metadata's `issuer`, and up to 10 seconds of clock skew. Its claims are `sub` (the member's user ID), `dest` (the store ID), `lvl` (the member's level on the app: `personal`, `store` or `manage`), `sid` (the same for one dashboard login and your app, different for other apps), `jti`, `iat`, `nbf` and `exp`. It carries no email or name. Keys rotate: a new `kid` is published a day before it signs, and a `kid` is never reused.\n\nA session token isn't an access token. Exchange it at `POST /oauth/token` (RFC 8693) with your client credentials, `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, `subject_token`, `subject_token_type=urn:ietf:params:oauth:token-type:id_token` and `requested_token_type` set to `urn:opencals:params:oauth:token-type:personal-access-token` (a personal token for that member, as the code flow gives) or `urn:opencals:params:oauth:token-type:store-access-token` (the store token, for a member at `store` or `manage` while the store gave your app store access). The answer has the same fields as the other grants, with `issued_token_type: \"urn:ietf:params:oauth:token-type:access_token\"` and no refresh token. A personal token doesn't expire, like one from the code flow, so your app's background work can keep acting for the member while nobody has it open; it ends when the member disconnects, leaves or loses access, or a newer exchange replaces it. A store token lasts an hour (`expires_in: 3600`); exchange a new session token when it expires. The first personal exchange of a member connects them: opening the app is their consent, with the keys the store approved and, at `personal`, only those the member holds. A member who disconnected the app themselves reconnects from the dashboard first. Every exchange checks the member, the installation and the app again.\n\nA new exchanged personal token ends the member's older exchanged token 10 minutes later. Exchanged store tokens don't end each other: each lasts its hour. A token from the code flow or client credentials is never affected. At most 30 exchanges per hour per member connection, and 30 per hour for the store token; above that the answer is `slow_down` with `Retry-After`. Errors are RFC 6749: `invalid_request` for a missing subject token or an unsupported token type, `invalid_client`, `unauthorized_client` for an app that isn't embedded, and `invalid_grant` for a session token that is invalid, expired or for another app, or a member who can no longer use the app.\n\n## Uninstalling and compliance webhooks\n\nAn app can uninstall itself: `DELETE /installation` with a store token (a personal token gets `403 STORE_TOKEN_REQUIRED`). Every token of the installation stops at once, members' connections end, its webhook subscriptions are deleted and `app/uninstalled` is sent. A personal token ends only its own connection, with `DELETE /connection`. After either, the token gets `401`; a second uninstall sent while the first is still running may get `409 APP_NOT_INSTALLED`.\n\n48 hours after an uninstall, unless the store installs the app again first, Opencals erases what it kept for the app in that store (members' connections, requests and the app's metafields) and the installation's status becomes `redacted`. A later install starts clean.\n\nTwo compliance webhooks go to the app's compliance URL (set by its organization), never to webhook subscriptions, and can't be subscribed to. They're signed like other webhooks with the app's signing secret and carry ids only:\n\n- `shop/redact`, `data: { store: { id }, installation: { id } }`: the store's data was erased for the app, 48 hours after the uninstall. Delete what you hold for that store. It's sent only while the installation is still erased: a reinstall cancels a pending or failed delivery.\n- `customers/redact`, `data: { customer: { id }, store: { id } }`: a customer's personal data was erased. Sent to each installation in the store that was granted `customers.view`, installed or uninstalled and not yet erased. Delete what you hold about that customer.\n\nA compliance URL that keeps failing is marked failing, then turned off after about 24 hours, like other webhook addresses; the organization sees it in the app's events. Saving the compliance URL in the app's settings turns it back on and sends again what failed meanwhile, for events still kept (30 days).\n\n## Metafields\n\nAn app can keep its own values on the store's records: `GET|PUT|DELETE /<owner>/{id}/metafields/{key}` for `appointments`, `customers`, `orders`, `products`, `staff-members` and `locations`, `/store/metafields/{key}` for the store, and `GET /<owner>/{id}/metafields` to list them. An app only ever sees its own metafields.\n\n- **Access:** the record's view key for reading and writing (`appointments.view`, `customers.view`, `orders.view`, `services.view` for products, `staff_profiles.view`, `locations.view`). A record the token can't view answers that record's own 404. Store metafields need no key; a personal token may read them, and writing them needs a store token (`403 STORE_TOKEN_REQUIRED`).\n- **PUT** `{ type, value }` creates or replaces (the type may change). Types: `string`, `integer` (a safe integer), `decimal` (a numeric string such as `\"12.50\"`), `boolean`, `date_time` (ISO 8601) and `json` (at most 100 levels deep).\n- **Errors:** `422 METAFIELD_INVALID` for a key that isn't 1 to 64 of `a-z`, `0-9`, `_`, `.` and `-` (on every route with a key, reads and deletes included), a value that doesn't match its type or JSON nested too deep; `422 METAFIELD_TOO_LARGE` for a value over 16 KB as JSON; `409 METAFIELD_LIMIT` past 200 metafields or 50 KB of values per app on one record; `404 METAFIELD_NOT_FOUND`; `409 METAFIELD_BUSY` when the write waited more than 5 seconds for another write to the record, or hit a deadlock (nothing written, safe to retry); `409 APP_NOT_INSTALLED` when the app was uninstalled meanwhile.\n- Writes and deletes send no webhook, neither a metafield topic nor the record's own.\n- A record's metafields go when the record is deleted, and a customer's erasure removes every app's metafields on the customer and on their appointments and orders. Uninstalled apps' metafields are erased with the rest of the store's data, 48 hours after the uninstall.\n\n## Versions\n\nEvery path starts with a dated version: `/admin/2027-01/store`. A version that doesn't exist answers `404` and a retired one `410`, both with the code `API_VERSION_UNSUPPORTED`. A path under a served version that matches no route answers `404 NOT_FOUND` in the error body below.\n\n## Errors\n\nEvery response with a status of 400 or more has this body:\n\n```json\n{ \"error\": { \"code\": \"MISSING_PERMISSION\", \"message\": \"…\", \"details\": { \"requires\": \"appointments.view\" }, \"requestId\": \"…\" } }\n```\n\n`code` is stable; `message` is for people. `details` is `null` when there are none. Every response carries `X-Request-Id` (yours, if you send a safe one), and the error body repeats it.\n\nFields a route doesn't declare are ignored. A declared field with a bad value is `400 VALIDATION_FAILED` with `details: [{ field, issue }]`.\n\n## Lists\n\nLists take `?limit=` (1–250, default 50) and answer `{ \"data\": [...], \"pageInfo\": { \"nextCursor\": \"…\", \"hasNextPage\": true } }`. Pass `nextCursor` as `?cursor=` with the same filters for the next page; on the last page it is `null`.\n\n## Rate limits\n\nEach installation has a bucket of 40 that drains by 2 a second; most requests take 1. A personal token takes from its member's own bucket of the same size and from one the installation's personal tokens share, four times as large. `X-Opencals-Rate-Limit: <used>/40` is on every response (the member's bucket, for a personal token). Over the limit the answer is `429 RATE_LIMITED` with `Retry-After` in seconds.\n\n## Money\n\nAmounts are `{ \"amount\": \"85.00\", \"currencyCode\": \"GBP\" }`: a decimal string with two decimals. `currencyCode` is `null` when the store has no currency set.\n\n## Products and variants\n\nA product (service) has one or more variants, and a booking is always for one variant. A booking's `product` is `{ \"id\", \"title\", \"variant\": { \"id\", \"title\", \"duration\" } }`: `product.id` is the product, `product.variant.id` the variant booked. Inputs that book take the variant id (`slot.productVariantId`). List filters take either: `products` matches every variant of a product, `productVariants` matches the variants given.\n",
     "version": "2027-01",
     "contact": {}
   },
@@ -9857,6 +9947,12 @@
           "name": {
             "type": "string",
             "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email",
+            "description": "The store's contact email, else its sender address; null when it has neither. The ORGANIZER of the store's calendar invites"
           },
           "domain": {
             "type": "string",
@@ -9900,18 +9996,26 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "description": "The storefront logo's image URL, as the storefront shows it and the store's emails carry it; null when the store has none"
           }
         },
         "required": [
           "id",
           "name",
+          "email",
           "domain",
           "timezone",
           "currencyCode",
           "countryCode",
           "defaultLocale",
           "locales",
-          "createdAt"
+          "createdAt",
+          "logoUrl"
         ]
       },
       "WebhookSubscription": {
@@ -10136,7 +10240,7 @@
           "duration"
         ]
       },
-      "ProductSummary": {
+      "AppointmentProduct": {
         "type": "object",
         "properties": {
           "id": {
@@ -10149,15 +10253,27 @@
           },
           "variant": {
             "$ref": "#/components/schemas/ProductVariantSummary"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "description": "The variant's slug. Null unless the app holds services.view"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "The variant's description. Null unless the app holds services.view"
           }
         },
         "required": [
           "id",
           "title",
-          "variant"
+          "variant",
+          "slug",
+          "description"
         ]
       },
-      "StaffMemberSummary": {
+      "AppointmentStaffMember": {
         "type": "object",
         "properties": {
           "id": {
@@ -10171,12 +10287,19 @@
           "lastName": {
             "type": "string",
             "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email",
+            "description": "The staff member's account email, as `GET /team/members` shows it: null unless the app holds team.view, and null for a staff profile with no member account in the store"
           }
         },
         "required": [
           "id",
           "firstName",
-          "lastName"
+          "lastName",
+          "email"
         ]
       },
       "LocationSummary": {
@@ -10250,7 +10373,41 @@
           "country"
         ]
       },
-      "CustomerSummary": {
+      "MarketingConsent": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "enum": [
+              "not_subscribed",
+              "subscribed",
+              "unsubscribed"
+            ]
+          },
+          "sms": {
+            "type": "string",
+            "enum": [
+              "not_subscribed",
+              "subscribed",
+              "unsubscribed"
+            ]
+          },
+          "whatsapp": {
+            "type": "string",
+            "enum": [
+              "not_subscribed",
+              "subscribed",
+              "unsubscribed"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "AppointmentCustomer": {
         "type": "object",
         "properties": {
           "id": {
@@ -10276,6 +10433,24 @@
             "type": "string",
             "nullable": true,
             "description": "Null unless the app holds customers.view covering this customer"
+          },
+          "language": {
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering the booking's customer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "marketingConsent": {
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering the booking's customer. Consent is kept on the customer's saved addresses: null for a customer with none; a channel with nothing recorded is `not_subscribed`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketingConsent"
+              }
+            ]
           }
         },
         "required": [
@@ -10283,7 +10458,9 @@
           "firstName",
           "lastName",
           "email",
-          "phone"
+          "phone",
+          "language",
+          "marketingConsent"
         ]
       },
       "Address": {
@@ -10418,6 +10595,65 @@
           "cancelledAt"
         ]
       },
+      "OrderBillingAddress": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "taxRegistrationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "VAT or other tax registration id"
+          },
+          "addressLine1": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 3166-1 alpha-2 country code"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "companyName",
+          "taxRegistrationId",
+          "addressLine1",
+          "addressLine2",
+          "city",
+          "state",
+          "postalCode",
+          "country"
+        ]
+      },
       "AppointmentPrice": {
         "type": "object",
         "properties": {
@@ -10475,6 +10711,20 @@
             "type": "string",
             "nullable": true
           },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "description": "The add-on's slug. Null unless the app holds services.view"
+          },
+          "price": {
+            "nullable": true,
+            "description": "The add-on's price in the store's currency, as `GET /add-ons/{id}` shows it. Null unless the app holds services.view",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
           "quantity": {
             "type": "number",
             "example": 1
@@ -10484,6 +10734,8 @@
           "id",
           "addOnId",
           "title",
+          "slug",
+          "price",
           "quantity"
         ]
       },
@@ -10505,6 +10757,43 @@
           "email"
         ]
       },
+      "AppointmentAnswerFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "mime": {
+            "type": "string",
+            "nullable": true,
+            "description": "MIME type",
+            "example": "application/pdf"
+          },
+          "size": {
+            "type": "number",
+            "nullable": true,
+            "description": "Size in bytes"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "description": "A signed download link that expires one hour after the read; read the appointment again for a fresh one. Null when the file was never uploaded"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "mime",
+          "size",
+          "url"
+        ]
+      },
       "AppointmentAnswer": {
         "type": "object",
         "properties": {
@@ -10520,12 +10809,43 @@
           "answer": {
             "type": "string",
             "nullable": true
+          },
+          "files": {
+            "description": "Files uploaded as the answer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentAnswerFile"
+            }
           }
         },
         "required": [
           "questionId",
           "question",
-          "answer"
+          "answer",
+          "files"
+        ]
+      },
+      "StoreSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true,
+            "description": "The store's Opencals domain"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain"
         ]
       },
       "Appointment": {
@@ -10607,7 +10927,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/ProductSummary"
+                "$ref": "#/components/schemas/AppointmentProduct"
               }
             ]
           },
@@ -10615,7 +10935,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/StaffMemberSummary"
+                "$ref": "#/components/schemas/AppointmentStaffMember"
               }
             ]
           },
@@ -10634,7 +10954,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/CustomerSummary"
+                "$ref": "#/components/schemas/AppointmentCustomer"
               }
             ]
           },
@@ -10654,6 +10974,26 @@
                 "$ref": "#/components/schemas/OrderSummary"
               }
             ]
+          },
+          "billingAddress": {
+            "nullable": true,
+            "description": "Who the booking's order is billed to, as `GET /orders/{id}` shows it: null without an order or a billing address, and null unless the app holds orders.view covering the order and customers.view covering the order's customer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderBillingAddress"
+              }
+            ]
+          },
+          "externalOrderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The order's id on the store's platform (Shopify); null when it has none"
+          },
+          "externalOrderName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The order's name on the store's platform (Shopify); null when it has none",
+            "example": "#1001"
           },
           "price": {
             "nullable": true,
@@ -10688,6 +11028,9 @@
               "$ref": "#/components/schemas/AppointmentAnswer"
             }
           },
+          "store": {
+            "$ref": "#/components/schemas/StoreSummary"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -10720,11 +11063,15 @@
           "customer",
           "deliveryAddress",
           "order",
+          "billingAddress",
+          "externalOrderId",
+          "externalOrderName",
           "price",
           "addOns",
           "guests",
           "checkoutAnswers",
           "feedbackAnswers",
+          "store",
           "createdAt",
           "updatedAt"
         ]
@@ -11277,7 +11624,7 @@
           "email": {
             "type": "string",
             "maxLength": 255,
-            "example": "stan.tyshchenko+customer@gmail.com",
+            "example": "jane@example.com",
             "description": "Can be changed, not cleared (null is refused)"
           },
           "firstName": {
@@ -11312,7 +11659,7 @@
           "email": {
             "type": "string",
             "maxLength": 255,
-            "example": "stan.tyshchenko+customer@gmail.com",
+            "example": "jane@example.com",
             "description": "Can be changed, not cleared (null is refused)"
           },
           "firstName": {
@@ -11340,6 +11687,42 @@
             "$ref": "#/components/schemas/MarketingConsentInput"
           }
         }
+      },
+      "CustomerSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering this customer"
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering this customer"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering this customer"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null unless the app holds customers.view covering this customer"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "phone"
+        ]
       },
       "OrderCustomerDetails": {
         "type": "object",
@@ -11372,9 +11755,34 @@
           "phone"
         ]
       },
-      "OrderBillingAddress": {
+      "ProductSummary": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The product id, shared by all its variants"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "variant": {
+            "$ref": "#/components/schemas/ProductVariantSummary"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "variant"
+        ]
+      },
+      "StaffMemberSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "firstName": {
             "type": "string",
             "nullable": true
@@ -11382,53 +11790,12 @@
           "lastName": {
             "type": "string",
             "nullable": true
-          },
-          "companyName": {
-            "type": "string",
-            "nullable": true
-          },
-          "taxRegistrationId": {
-            "type": "string",
-            "nullable": true,
-            "description": "VAT or other tax registration id"
-          },
-          "addressLine1": {
-            "type": "string",
-            "nullable": true
-          },
-          "addressLine2": {
-            "type": "string",
-            "nullable": true
-          },
-          "city": {
-            "type": "string",
-            "nullable": true
-          },
-          "state": {
-            "type": "string",
-            "nullable": true
-          },
-          "postalCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "country": {
-            "type": "string",
-            "nullable": true,
-            "description": "ISO 3166-1 alpha-2 country code"
           }
         },
         "required": [
+          "id",
           "firstName",
-          "lastName",
-          "companyName",
-          "taxRegistrationId",
-          "addressLine1",
-          "addressLine2",
-          "city",
-          "state",
-          "postalCode",
-          "country"
+          "lastName"
         ]
       },
       "OrderLineAppointment": {
@@ -15397,6 +15764,42 @@
               "fixed_amount",
               "time"
             ]
+          },
+          "creditBalance": {
+            "type": "string",
+            "example": "25.00",
+            "pattern": "^\\d{1,8}(\\.\\d{1,2})?$",
+            "description": "A money credit only: sets the balance left (replaces it, a new period). Doesn't change `status`: send `status` too to reactivate"
+          },
+          "creditDuration": {
+            "type": "number",
+            "example": 3600,
+            "minimum": 0,
+            "maximum": 5999999940,
+            "description": "A time credit only: sets the balance left in seconds, whole minutes (replaces it, a new period). Doesn't change `status`: send `status` too to reactivate"
+          }
+        }
+      },
+      "AdjustDiscountInput": {
+        "type": "object",
+        "properties": {
+          "creditBalanceDelta": {
+            "type": "string",
+            "example": "-12.50",
+            "pattern": "^-?\\d{1,8}(\\.\\d{1,2})?$",
+            "description": "A money credit: the amount added to the balance (negative takes off; the balance stops at 0)"
+          },
+          "creditDurationDelta": {
+            "type": "number",
+            "example": -1800,
+            "minimum": -5999999940,
+            "maximum": 5999999940,
+            "description": "A time credit: the seconds added to the balance, whole minutes (negative takes off; the balance stops at 0)"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Why, kept in the credit's history"
           }
         }
       },
