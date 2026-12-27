@@ -1,4 +1,4 @@
-import type { Appointment, Customer, Discount, Location, Order, Product, StaffMember } from '../generated/types.gen.js';
+import type { Appointment, Customer, Discount, Location, Order, PricingRule, Product, StaffMember } from '../generated/types.gen.js';
 
 /*
  * Webhook topics and payloads, kept by hand. The OpenAPI spec describes requests and responses only: topics are a
@@ -35,6 +35,9 @@ export const SUBSCRIBABLE_TOPICS = [
 	'discounts/created',
 	'discounts/updated',
 	'discounts/deleted',
+	'pricing_rules/created',
+	'pricing_rules/updated',
+	'pricing_rules/deleted',
 	'app/scopes_updated',
 	'app/uninstalled',
 	'app/connection_revoked',
@@ -120,6 +123,7 @@ interface TopicShapes {
 	staffMember: { data: StaffMember | GoneResource; changes: ResourceChanges };
 	location: { data: Location | GoneResource; changes: ResourceChanges };
 	discount: { data: Discount | GoneResource; changes: ResourceChanges };
+	pricingRule: { data: PricingRule | GoneResource; changes: ResourceChanges };
 }
 
 type Shape<K extends keyof TopicShapes> = TopicShapes[K];
@@ -153,6 +157,9 @@ export interface WebhookTopicMap {
 	'discounts/created': Shape<'discount'>;
 	'discounts/updated': Shape<'discount'>;
 	'discounts/deleted': Shape<'discount'>;
+	'pricing_rules/created': Shape<'pricingRule'>;
+	'pricing_rules/updated': Shape<'pricingRule'>;
+	'pricing_rules/deleted': Shape<'pricingRule'>;
 	/** The installation now: ids, the store's domain and the granted keys. */
 	'app/scopes_updated': {
 		data: {

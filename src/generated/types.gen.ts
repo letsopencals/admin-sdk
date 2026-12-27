@@ -280,9 +280,13 @@ export type OrderBillingAddress = {
 export type AppointmentPrice = {
     quantity: number;
     /**
-     * Unit price before discounts
+     * The catalog unit price, before pricing rules and discounts
      */
     originalUnitPrice: Money | null;
+    /**
+     * The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied
+     */
+    adjustedUnitPrice: Money | null;
     /**
      * Unit price after discounts
      */
@@ -730,6 +734,25 @@ export type OrderLineAppointment = {
     location: LocationSummary | null;
 };
 
+export type OrderLinePriceAdjustment = {
+    /**
+     * Null without pricing_rules.view (at All)
+     */
+    ruleId: string | null;
+    /**
+     * The internal name; null without pricing_rules.view (at All)
+     */
+    name: string | null;
+    /**
+     * What customers see next to the price
+     */
+    customerLabel: string | null;
+    /**
+     * For the whole line, signed
+     */
+    amount: Money;
+};
+
 export type OrderAddOnLine = {
     id: string;
     addOnId: string;
@@ -737,9 +760,13 @@ export type OrderAddOnLine = {
     quantity: number;
     refundedQuantity: number;
     /**
-     * Unit price before discounts
+     * The catalog unit price, before pricing rules and discounts
      */
     originalUnitPrice: Money;
+    /**
+     * The unit price before discounts. Pricing rules do not apply to add-ons, so it is always `originalUnitPrice`
+     */
+    adjustedUnitPrice: Money;
     /**
      * Unit price after discounts
      */
@@ -759,9 +786,13 @@ export type OrderLineItem = {
     quantity: number;
     refundedQuantity: number;
     /**
-     * Unit price before discounts
+     * The catalog unit price, before pricing rules and discounts
      */
     originalUnitPrice: Money;
+    /**
+     * The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied
+     */
+    adjustedUnitPrice: Money;
     /**
      * Unit price after discounts
      */
@@ -770,6 +801,10 @@ export type OrderLineItem = {
      * Tax per unit
      */
     unitTax: Money;
+    /**
+     * Each pricing rule's share of the line, frozen when it was priced; empty when no rule applied. They add up to (`adjustedUnitPrice` − `originalUnitPrice`) × `quantity`
+     */
+    priceAdjustments: Array<OrderLinePriceAdjustment>;
     /**
      * Discount on the line, add-ons excluded
      */
@@ -843,6 +878,10 @@ export type Order = {
      * The service address of delivery bookings
      */
     deliveryAddress: Address | null;
+    /**
+     * Note for the team, never shown to the customer
+     */
+    internalNote: string | null;
     lineItems: Array<OrderLineItem>;
     appliedDiscounts: Array<OrderAppliedDiscount>;
     transactions: Array<OrderTransaction>;
@@ -897,9 +936,13 @@ export type OrderPreviewAddOnLine = {
     addOnId: string;
     quantity: number;
     /**
-     * Unit price before discounts
+     * The catalog unit price, before pricing rules and discounts
      */
     originalUnitPrice: Money;
+    /**
+     * The unit price before discounts. Pricing rules do not apply to add-ons, so it is always `originalUnitPrice`
+     */
+    adjustedUnitPrice: Money;
     /**
      * Unit price after discounts
      */
@@ -917,9 +960,13 @@ export type OrderPreviewLineItem = {
      */
     quantity: number;
     /**
-     * Unit price before discounts
+     * The catalog unit price, before pricing rules and discounts
      */
     originalUnitPrice: Money;
+    /**
+     * The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied
+     */
+    adjustedUnitPrice: Money;
     /**
      * Unit price after discounts
      */
@@ -932,6 +979,10 @@ export type OrderPreviewLineItem = {
      * The exact discount on the line, add-ons excluded; null without one
      */
     lineDiscount: Money | null;
+    /**
+     * Each pricing rule's share of the line, frozen when it was priced; empty when no rule applied. They add up to (`adjustedUnitPrice` − `originalUnitPrice`) × `quantity`
+     */
+    priceAdjustments: Array<OrderLinePriceAdjustment>;
     addOns: Array<OrderPreviewAddOnLine>;
 };
 
@@ -1017,6 +1068,13 @@ export type CreateOrderInput = {
      * The invoice's provider; default the store's invoicing default
      */
     invoiceProvider?: 'stripe' | 'cash' | 'bank_transfer' | 'shopify' | 'stripe_invoice' | 'no_payment_required';
+};
+
+export type UpdateOrderInput = {
+    /**
+     * Note for the team; null or a blank text clears it
+     */
+    internalNote?: string | null;
 };
 
 export type MarkOrderPaidInput = {
@@ -1584,7 +1642,7 @@ export type StaffMember = {
     slug: string;
     image: Image | null;
     /**
-     * The staff member's own working hours; null when they follow the store's
+     * The staff member's own working hours; null when they have none and can be booked at any time
      */
     schedule: ScheduleSummary | null;
     /**
@@ -1608,7 +1666,7 @@ export type UpdateStaffMemberInput = {
      */
     imageId?: string | null;
     /**
-     * The staff member's own schedule; null makes them follow the store's
+     * The staff member's own schedule; null for none: then they can be booked at any time
      */
     scheduleId?: string | null;
 };
@@ -1664,7 +1722,7 @@ export type Location = {
      */
     longitude: string | null;
     /**
-     * The location's opening hours; null when it follows the store's
+     * The location's opening hours; null when it has none and is open at any time
      */
     schedule: ScheduleSummary | null;
     createdAt: string;
@@ -1713,7 +1771,7 @@ export type CreateLocationInput = {
      */
     longitude?: string | null;
     /**
-     * The location's own opening hours; null makes it follow the store's
+     * The location's own opening hours; null for none: then it is open at any time
      */
     scheduleId?: string | null;
     type: 'physical' | 'online' | 'delivery';
@@ -1744,7 +1802,7 @@ export type UpdateLocationInput = {
      */
     longitude?: string | null;
     /**
-     * The location's own opening hours; null makes it follow the store's
+     * The location's own opening hours; null for none: then it is open at any time
      */
     scheduleId?: string | null;
     type?: 'physical' | 'online' | 'delivery';
@@ -1990,6 +2048,29 @@ export type BlockTimeInput = {
     expireAtSlotEnd?: boolean;
 };
 
+export type AvailabilitySlotPrice = {
+    /**
+     * Decimal string, the lowest price
+     */
+    amount: string;
+    /**
+     * The highest, when it differs
+     */
+    maxAmount: string | null;
+    /**
+     * The catalog price over the same time, before any rule
+     */
+    baseAmount: string;
+    /**
+     * ISO 4217 currency code
+     */
+    currencyCode: string | null;
+    /**
+     * Customer labels of the rules behind `amount`, in list order
+     */
+    labels: Array<string>;
+};
+
 export type AvailabilitySlot = {
     startsAt: string;
     endsAt: string;
@@ -2001,6 +2082,10 @@ export type AvailabilitySlot = {
      * Staff members free for the slot (see `locationIds`)
      */
     staffMemberIds: Array<string>;
+    /**
+     * Sent only with `includePrice=true`
+     */
+    price?: AvailabilitySlotPrice;
 };
 
 export type AvailabilityDay = {
@@ -2383,6 +2468,442 @@ export type DiscountCodePage = {
 
 export type CreateDiscountCodeInput = {
     code: string;
+};
+
+export type PricingRuleWindow = {
+    /**
+     * Weekday, 1 = Monday … 7 = Sunday; null for dates
+     */
+    day: number | null;
+    /**
+     * YYYY-MM-DD
+     */
+    fromDate: string | null;
+    /**
+     * YYYY-MM-DD, included
+     */
+    toDate: string | null;
+    /**
+     * HH:mm, local time, included
+     */
+    fromTime: string;
+    /**
+     * HH:mm, local time, excluded; `24:00` is the end of the day
+     */
+    toTime: string;
+};
+
+export type PricingRule = {
+    id: string;
+    /**
+     * Internal name, never shown to customers
+     */
+    name: string;
+    /**
+     * Shown to customers
+     */
+    customerLabel: string | null;
+    kind: 'set-price' | 'adjust';
+    /**
+     * null for `set-price`
+     */
+    adjustType: 'percentage' | 'amount';
+    /**
+     * Per attendee, a decimal string (two to four decimals). `set-price`: the price; `adjust`: signed, the percent or the amount in the store currency
+     */
+    value: string;
+    /**
+     * null for a `percentage` adjustment
+     */
+    unit: 'per-hour' | 'per-booking';
+    applyMode: 'pro-rata' | 'whole-booking';
+    /**
+     * First date, included
+     */
+    startsOn: string | null;
+    /**
+     * Last date, included
+     */
+    endsOn: string | null;
+    /**
+     * The timezone dates and windows are read in; null: each booking's own
+     */
+    timezone: string | null;
+    status: ActiveStatus;
+    /**
+     * Place in the list, 1 the top (`PUT /pricing-rules/order` sets it)
+     */
+    position: number;
+    /**
+     * Weekly windows by day, then dated ones; empty: all day, every day between the dates
+     */
+    windows: Array<PricingRuleWindow>;
+    /**
+     * The products it targets, each with every variant (`variant` is the one it was saved with); empty: all
+     */
+    products: Array<ProductSummary>;
+    /**
+     * Only at these locations; empty: all
+     */
+    locations: Array<LocationSummary>;
+    /**
+     * Only with these staff members; empty: all, and bookings without one
+     */
+    staffMembers: Array<StaffMemberSummary>;
+    createdAt: string;
+    /**
+     * A reorder moves it too
+     */
+    updatedAt: string;
+};
+
+export type PricingRulePage = {
+    data: Array<PricingRule>;
+    pageInfo: PageInfo;
+};
+
+export type PricingRuleWindowInput = {
+    /**
+     * Weekday, 1 = Monday … 7 = Sunday; set for a weekly window, with no dates
+     */
+    day?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    /**
+     * YYYY-MM-DD, the first date of a dated window (no `day`)
+     */
+    fromDate?: string | null;
+    /**
+     * YYYY-MM-DD, the last date of a dated window (included)
+     */
+    toDate?: string | null;
+    /**
+     * HH:mm, local time, included
+     */
+    fromTime: string;
+    /**
+     * HH:mm, local time, excluded; `24:00` is the end of the day
+     */
+    toTime: string;
+};
+
+export type CreatePricingRuleInput = {
+    /**
+     * Shown to customers next to the price; null shows nothing
+     */
+    customerLabel?: string | null;
+    /**
+     * Required for `adjust`, null for `set-price`
+     */
+    adjustType?: 'percentage' | 'amount';
+    /**
+     * Required for `set-price` and an `amount` adjustment, null for a `percentage` one
+     */
+    unit?: 'per-hour' | 'per-booking';
+    /**
+     * `pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)
+     */
+    applyMode?: 'pro-rata' | 'whole-booking';
+    /**
+     * First date, included
+     */
+    startsOn?: string | null;
+    /**
+     * Last date, included
+     */
+    endsOn?: string | null;
+    /**
+     * IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)
+     */
+    timezone?: string | null;
+    status?: ActiveStatus;
+    /**
+     * Internal name, never shown to customers
+     */
+    name: string;
+    /**
+     * `set-price`: the price; `adjust`: a percentage or an amount on top of the price
+     */
+    kind: 'set-price' | 'adjust';
+    /**
+     * Per attendee. `set-price`: the price, 0 or more. `adjust`: signed, the percent (`10` is +10 %) or the amount (`-10.00` is 10 off). Four decimals at most
+     */
+    value: string;
+    /**
+     * When it applies; empty: all day, every day between the dates
+     */
+    windows: Array<PricingRuleWindowInput>;
+    /**
+     * Product ids (`product.id`): each covers every variant of the product; empty: every product
+     */
+    productIds: Array<string>;
+    /**
+     * Location ids; empty: every location
+     */
+    locationIds: Array<string>;
+    /**
+     * Staff member ids; empty: every staff member, and bookings without one
+     */
+    staffMemberIds: Array<string>;
+};
+
+export type UpdatePricingRuleInput = {
+    /**
+     * Shown to customers next to the price; null shows nothing
+     */
+    customerLabel?: string | null;
+    /**
+     * Required for `adjust`, null for `set-price`
+     */
+    adjustType?: 'percentage' | 'amount';
+    /**
+     * Required for `set-price` and an `amount` adjustment, null for a `percentage` one
+     */
+    unit?: 'per-hour' | 'per-booking';
+    /**
+     * `pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)
+     */
+    applyMode?: 'pro-rata' | 'whole-booking';
+    /**
+     * First date, included
+     */
+    startsOn?: string | null;
+    /**
+     * Last date, included
+     */
+    endsOn?: string | null;
+    /**
+     * IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)
+     */
+    timezone?: string | null;
+    status?: ActiveStatus;
+    name?: string;
+    kind?: 'set-price' | 'adjust';
+    /**
+     * Per attendee; signed for `adjust`. Four decimals at most
+     */
+    value?: string;
+    /**
+     * Replaces the windows; empty: all day, every day between the dates
+     */
+    windows?: Array<PricingRuleWindowInput>;
+    /**
+     * Replaces the products (`product.id`, every variant of each); empty: every product
+     */
+    productIds?: Array<string>;
+    /**
+     * Replaces the locations; empty: every location
+     */
+    locationIds?: Array<string>;
+    /**
+     * Replaces the staff members; empty: every staff member, and bookings without one
+     */
+    staffMemberIds?: Array<string>;
+};
+
+export type ReorderPricingRulesInput = {
+    /**
+     * Every live rule id of the store, once, top first
+     */
+    ids: Array<string>;
+};
+
+export type PricingDraftRuleInput = {
+    /**
+     * Shown to customers next to the price; null shows nothing
+     */
+    customerLabel?: string | null;
+    /**
+     * Required for `adjust`, null for `set-price`
+     */
+    adjustType?: 'percentage' | 'amount';
+    /**
+     * Required for `set-price` and an `amount` adjustment, null for a `percentage` one
+     */
+    unit?: 'per-hour' | 'per-booking';
+    /**
+     * `pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)
+     */
+    applyMode?: 'pro-rata' | 'whole-booking';
+    /**
+     * First date, included
+     */
+    startsOn?: string | null;
+    /**
+     * Last date, included
+     */
+    endsOn?: string | null;
+    /**
+     * IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)
+     */
+    timezone?: string | null;
+    status?: ActiveStatus;
+    /**
+     * Internal name, never shown to customers
+     */
+    name: string;
+    /**
+     * `set-price`: the price; `adjust`: a percentage or an amount on top of the price
+     */
+    kind: 'set-price' | 'adjust';
+    /**
+     * Per attendee. `set-price`: the price, 0 or more. `adjust`: signed, the percent (`10` is +10 %) or the amount (`-10.00` is 10 off). Four decimals at most
+     */
+    value: string;
+    /**
+     * When it applies; empty: all day, every day between the dates
+     */
+    windows: Array<PricingRuleWindowInput>;
+    /**
+     * Product ids (`product.id`): each covers every variant of the product; empty: every product
+     */
+    productIds: Array<string>;
+    /**
+     * Location ids; empty: every location
+     */
+    locationIds: Array<string>;
+    /**
+     * Staff member ids; empty: every staff member, and bookings without one
+     */
+    staffMemberIds: Array<string>;
+    /**
+     * The stored rule this draft edits; omitted, the draft is a new rule (`draft` in the answer)
+     */
+    id?: string | null;
+};
+
+export type PricingPreviewInput = {
+    /**
+     * The variant to preview (`product.variant.id`)
+     */
+    productVariantId: string;
+    locationId?: string | null;
+    staffMemberId?: string | null;
+    /**
+     * First local date (YYYY-MM-DD)
+     */
+    from: string;
+    /**
+     * Last local date (YYYY-MM-DD), included; 14 days at most from `from`
+     */
+    to: string;
+    draftRule?: PricingDraftRuleInput | null;
+};
+
+export type PricingPreviewCell = {
+    /**
+     * UTC
+     */
+    start: string;
+    /**
+     * UTC
+     */
+    end: string;
+    /**
+     * Per attendee per hour, a decimal string in the store currency
+     */
+    ratePerHour: string;
+    /**
+     * The set price that wins here
+     */
+    setPriceRuleId: string | null;
+    /**
+     * The adjustments that apply here
+     */
+    adjustRuleIds: Array<string>;
+};
+
+export type PricingPreviewRule = {
+    id: string;
+    name: string;
+    kind: 'set-price' | 'adjust';
+    customerLabel: string | null;
+};
+
+export type PricingPreviewWarning = {
+    code: 'SHADOWED' | 'OVERRIDES' | 'CLAMPED_TO_ZERO' | 'NO_MATCH' | 'TIMEZONE_MISMATCH';
+    ruleId: string;
+    otherRuleId?: string;
+    from?: string;
+    to?: string;
+};
+
+export type PricingPreview = {
+    /**
+     * ISO 4217 currency code
+     */
+    currencyCode: string | null;
+    /**
+     * The timezone the dates are read in
+     */
+    timezone: string;
+    /**
+     * The catalog price per attendee per hour, a decimal string
+     */
+    basePricePerHour: string;
+    cells: Array<PricingPreviewCell>;
+    /**
+     * Every rule a cell or a warning names
+     */
+    rules: Array<PricingPreviewRule>;
+    warnings: Array<PricingPreviewWarning>;
+};
+
+export type PricingQuoteInput = {
+    /**
+     * The variant booked (`product.variant.id`)
+     */
+    productVariantId: string;
+    locationId?: string | null;
+    staffMemberId?: string | null;
+    /**
+     * Start, `YYYY-MM-DDTHH:mm[:ss[.fff]]` then `Z`, `±HH:mm` or nothing (UTC)
+     */
+    from: string;
+    /**
+     * End, after the start, in the same form as `from`; at most the variant's maximum length (else 31 days, never more than 366) after it
+     */
+    to: string;
+    attendees?: number;
+};
+
+export type PricingQuoteAdjustment = {
+    ruleId: string;
+    name: string;
+    customerLabel: string | null;
+    /**
+     * For the whole line, signed
+     */
+    amount: Money;
+};
+
+export type PricingQuote = {
+    /**
+     * Billed units: the booked time over the variant duration, rounded up
+     */
+    units: number;
+    /**
+     * Units × attendees
+     */
+    quantity: number;
+    /**
+     * The catalog unit price, before pricing rules
+     */
+    originalUnitPrice: Money;
+    /**
+     * The unit price with the rules
+     */
+    adjustedUnitPrice: Money;
+    /**
+     * `adjustedUnitPrice` × `quantity`
+     */
+    lineTotal: Money;
+    /**
+     * False when no rule applies (`adjustedUnitPrice` is `originalUnitPrice`)
+     */
+    adjusted: boolean;
+    /**
+     * The share of each rule; they add up to the line total less `originalUnitPrice` × `quantity`
+     */
+    priceAdjustments: Array<PricingQuoteAdjustment>;
 };
 
 export type QuestionFileConfig = {
@@ -2992,7 +3513,7 @@ export type AppointmentsRescheduleData = {
 
 export type AppointmentsRescheduleErrors = {
     /**
-     * VALIDATION_FAILED; BAD_REQUEST when the new slot can't be booked (taken, outside the schedule)
+     * VALIDATION_FAILED; BAD_REQUEST when the new slot can't be booked (taken, outside the schedule); APPOINTMENT_IN_CART when the appointment is in an active cart
      */
     400: Error;
     /**
@@ -3004,7 +3525,7 @@ export type AppointmentsRescheduleErrors = {
      */
     404: Error;
     /**
-     * REPRICE_REQUIRES_ORDER_EDIT
+     * REPRICE_REQUIRES_ORDER_EDIT: the move changes the booking's price
      */
     409: Error;
 };
@@ -3350,6 +3871,41 @@ export type OrdersGetResponses = {
 };
 
 export type OrdersGetResponse = OrdersGetResponses[keyof OrdersGetResponses];
+
+export type OrdersUpdateData = {
+    body: UpdateOrderInput;
+    path: {
+        /**
+         * Order id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/orders/{id}';
+};
+
+export type OrdersUpdateErrors = {
+    /**
+     * VALIDATION_FAILED
+     */
+    400: Error;
+    /**
+     * MISSING_PERMISSION
+     */
+    403: Error;
+    /**
+     * ORDER_NOT_FOUND (also for an order outside the app’s scope, or a deleted one)
+     */
+    404: Error;
+};
+
+export type OrdersUpdateError = OrdersUpdateErrors[keyof OrdersUpdateErrors];
+
+export type OrdersUpdateResponses = {
+    200: Order;
+};
+
+export type OrdersUpdateResponse = OrdersUpdateResponses[keyof OrdersUpdateResponses];
 
 export type OrdersPreviewData = {
     body: PreviewOrderInput;
@@ -5335,6 +5891,10 @@ export type AvailabilityGetData = {
          * The IANA timezone the days are in; default the store's
          */
         timezone?: string;
+        /**
+         * Give each slot its `price` for one attendee, with the store's pricing rules
+         */
+        includePrice?: boolean;
     };
     url: '/availability';
 };
@@ -5684,6 +6244,268 @@ export type DiscountsRemoveCodeResponses = {
 };
 
 export type DiscountsRemoveCodeResponse = DiscountsRemoveCodeResponses[keyof DiscountsRemoveCodeResponses];
+
+export type PricingRulesListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Records per page
+         */
+        limit?: number;
+        /**
+         * The previous page's `pageInfo.nextCursor`
+         */
+        cursor?: string;
+        /**
+         * Direction of `orderBy`
+         */
+        order?: SortOrder;
+        /**
+         * `position`: the order of the list in the dashboard, 1 the top (use `order=asc`)
+         */
+        orderBy?: 'createdAt' | 'position';
+        /**
+         * Any of these statuses. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)
+         */
+        status?: Array<ActiveStatus>;
+        /**
+         * Product ids (`product.id`): rules that can affect the product (any of its variants). Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)
+         */
+        products?: Array<string>;
+        /**
+         * Location ids: rules that can affect bookings there. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)
+         */
+        locations?: Array<string>;
+        /**
+         * Staff member ids: rules that can affect their bookings. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)
+         */
+        staffMembers?: Array<string>;
+    };
+    url: '/pricing-rules';
+};
+
+export type PricingRulesListErrors = {
+    /**
+     * VALIDATION_FAILED, INVALID_CURSOR
+     */
+    400: Error;
+};
+
+export type PricingRulesListError = PricingRulesListErrors[keyof PricingRulesListErrors];
+
+export type PricingRulesListResponses = {
+    200: PricingRulePage;
+};
+
+export type PricingRulesListResponse = PricingRulesListResponses[keyof PricingRulesListResponses];
+
+export type PricingRulesCreateData = {
+    body: CreatePricingRuleInput;
+    path?: never;
+    query?: never;
+    url: '/pricing-rules';
+};
+
+export type PricingRulesCreateErrors = {
+    /**
+     * VALIDATION_FAILED
+     */
+    400: Error;
+    /**
+     * MISSING_PERMISSION: under Own scope, a rule that targets staff other than yours, or none
+     */
+    403: Error;
+    /**
+     * PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesCreateError = PricingRulesCreateErrors[keyof PricingRulesCreateErrors];
+
+export type PricingRulesCreateResponses = {
+    201: PricingRule;
+};
+
+export type PricingRulesCreateResponse = PricingRulesCreateResponses[keyof PricingRulesCreateResponses];
+
+export type PricingRulesRemoveData = {
+    body?: never;
+    path: {
+        /**
+         * Pricing rule id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/pricing-rules/{id}';
+};
+
+export type PricingRulesRemoveErrors = {
+    /**
+     * MISSING_PERMISSION: under Own scope, or limited to some locations, a rule you see but may not change
+     */
+    403: Error;
+    /**
+     * PRICING_RULE_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesRemoveError = PricingRulesRemoveErrors[keyof PricingRulesRemoveErrors];
+
+export type PricingRulesRemoveResponses = {
+    /**
+     * Deleted
+     */
+    204: void;
+};
+
+export type PricingRulesRemoveResponse = PricingRulesRemoveResponses[keyof PricingRulesRemoveResponses];
+
+export type PricingRulesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Pricing rule id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/pricing-rules/{id}';
+};
+
+export type PricingRulesGetErrors = {
+    /**
+     * PRICING_RULE_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesGetError = PricingRulesGetErrors[keyof PricingRulesGetErrors];
+
+export type PricingRulesGetResponses = {
+    200: PricingRule;
+};
+
+export type PricingRulesGetResponse = PricingRulesGetResponses[keyof PricingRulesGetResponses];
+
+export type PricingRulesUpdateData = {
+    body: UpdatePricingRuleInput;
+    path: {
+        /**
+         * Pricing rule id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/pricing-rules/{id}';
+};
+
+export type PricingRulesUpdateErrors = {
+    /**
+     * VALIDATION_FAILED
+     */
+    400: Error;
+    /**
+     * MISSING_PERMISSION: under Own scope, targets that would make the rule not only yours
+     */
+    403: Error;
+    /**
+     * PRICING_RULE_NOT_FOUND, PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesUpdateError = PricingRulesUpdateErrors[keyof PricingRulesUpdateErrors];
+
+export type PricingRulesUpdateResponses = {
+    200: PricingRule;
+};
+
+export type PricingRulesUpdateResponse = PricingRulesUpdateResponses[keyof PricingRulesUpdateResponses];
+
+export type PricingRulesReorderData = {
+    body: ReorderPricingRulesInput;
+    path?: never;
+    query?: never;
+    url: '/pricing-rules/order';
+};
+
+export type PricingRulesReorderErrors = {
+    /**
+     * VALIDATION_FAILED: `ids` is not every live rule of the store, once
+     */
+    400: Error;
+    /**
+     * MISSING_PERMISSION: Manage pricing rules at Own scope
+     */
+    403: Error;
+};
+
+export type PricingRulesReorderError = PricingRulesReorderErrors[keyof PricingRulesReorderErrors];
+
+export type PricingRulesReorderResponses = {
+    /**
+     * Reordered
+     */
+    204: void;
+};
+
+export type PricingRulesReorderResponse = PricingRulesReorderResponses[keyof PricingRulesReorderResponses];
+
+export type PricingRulesPreviewData = {
+    body: PricingPreviewInput;
+    path?: never;
+    query?: never;
+    url: '/pricing-rules/preview';
+};
+
+export type PricingRulesPreviewErrors = {
+    /**
+     * VALIDATION_FAILED (also more than 14 days, or a draft that breaks a rule)
+     */
+    400: Error;
+    /**
+     * PRODUCT_VARIANT_NOT_FOUND, PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesPreviewError = PricingRulesPreviewErrors[keyof PricingRulesPreviewErrors];
+
+export type PricingRulesPreviewResponses = {
+    200: PricingPreview;
+};
+
+export type PricingRulesPreviewResponse = PricingRulesPreviewResponses[keyof PricingRulesPreviewResponses];
+
+export type PricingRulesQuoteData = {
+    body: PricingQuoteInput;
+    path?: never;
+    query?: never;
+    url: '/pricing-rules/quote';
+};
+
+export type PricingRulesQuoteErrors = {
+    /**
+     * VALIDATION_FAILED (also `to` not after `from`, or a booking longer than the variant allows)
+     */
+    400: Error;
+    /**
+     * PRODUCT_VARIANT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND
+     */
+    404: Error;
+};
+
+export type PricingRulesQuoteError = PricingRulesQuoteErrors[keyof PricingRulesQuoteErrors];
+
+export type PricingRulesQuoteResponses = {
+    200: PricingQuote;
+};
+
+export type PricingRulesQuoteResponse = PricingRulesQuoteResponses[keyof PricingRulesQuoteResponses];
 
 export type CheckoutQuestionsListData = {
     body?: never;

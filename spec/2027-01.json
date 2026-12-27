@@ -823,7 +823,7 @@
       "post": {
         "operationId": "appointments_reschedule",
         "summary": "Reschedule an appointment",
-        "description": "Moves the appointment to another slot. A move that changes what the order bills (a longer or shorter booking of a custom-duration service) is refused with 409 REPRICE_REQUIRES_ORDER_EDIT; edit the order in the dashboard instead.",
+        "description": "Moves the appointment to another slot. A move that changes the booking's price (a longer or shorter booking, or a slot the pricing rules price differently) is refused with 409 REPRICE_REQUIRES_ORDER_EDIT: the merchant makes it as an order edit in the dashboard. A move at the same price works as before. An appointment in a customer's cart that is not paid yet (an active cart) is refused with 400 APPOINTMENT_IN_CART.",
         "parameters": [
           {
             "name": "id",
@@ -858,7 +858,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED; BAD_REQUEST when the new slot can't be booked (taken, outside the schedule)",
+            "description": "VALIDATION_FAILED; BAD_REQUEST when the new slot can't be booked (taken, outside the schedule); APPOINTMENT_IN_CART when the appointment is in an active cart",
             "content": {
               "application/json": {
                 "schema": {
@@ -888,7 +888,7 @@
             }
           },
           "409": {
-            "description": "REPRICE_REQUIRES_ORDER_EDIT",
+            "description": "REPRICE_REQUIRES_ORDER_EDIT: the move changes the booking's price",
             "content": {
               "application/json": {
                 "schema": {
@@ -1650,6 +1650,83 @@
           },
           "404": {
             "description": "ORDER_NOT_FOUND (also for an order outside the app’s scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "orders_update",
+        "summary": "Update an order",
+        "description": "Changes the order's internal note, which only the team sees. Nothing is sent to the customer and no webhook goes out. The order must be in the app’s orders.edit scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MISSING_PERMISSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ORDER_NOT_FOUND (also for an order outside the app’s scope, or a deleted one)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5816,7 +5893,7 @@
       "get": {
         "operationId": "availability_get",
         "summary": "Get availability",
-        "description": "The free slots of `productVariantId` on each day from `from` to `to` (both included, at most 31 days), in `timezone` (default the store's). Read as the dashboard does: no past times, and the variant's minimum notice is not applied. Each slot lists the locations and the staff members free for it as two independent lists, not pairs; pass `locationId` and `staffMemberId` to check one exact pair. Costs 5 of the rate limit.",
+        "description": "The free slots of `productVariantId` on each day from `from` to `to` (both included, at most 31 days), in `timezone` (default the store's). Read as the dashboard does: no past times, and the variant's minimum notice is not applied. Each slot lists the locations and the staff members free for it as two independent lists, not pairs; pass `locationId` and `staffMemberId` to check one exact pair. With `includePrice=true` each slot has its `price` for one attendee over its length with the pricing rules: the lowest across the locations and staff members free for it (`maxAmount` the highest when they differ). Costs 5 of the rate limit.",
         "parameters": [
           {
             "name": "productVariantId",
@@ -5876,6 +5953,16 @@
             "schema": {
               "example": "Europe/London",
               "type": "string"
+            }
+          },
+          {
+            "name": "includePrice",
+            "required": false,
+            "in": "query",
+            "description": "Give each slot its `price` for one attendee, with the store's pricing rules",
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           }
         ],
@@ -6610,6 +6697,553 @@
         },
         "tags": [
           "Discounts"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/pricing-rules": {
+      "get": {
+        "operationId": "pricingRules_list",
+        "summary": "List pricing rules",
+        "description": "The store's live pricing rules, newest first by default: `orderBy` (`createdAt`, `position`) and `order` (`asc`, `desc`), paged with `cursor`; `orderBy=position&order=asc` is the order rules win in. `status[]` keeps any of the statuses; `products[]`, `locations[]` and `staffMembers[]` keep the rules that can affect one of those records (targeting it, or open to all of its kind).",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 250,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The previous page's `pageInfo.nextCursor`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Direction of `orderBy`",
+            "schema": {
+              "default": "desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SortOrder"
+                }
+              ]
+            }
+          },
+          {
+            "name": "orderBy",
+            "required": false,
+            "in": "query",
+            "description": "`position`: the order of the list in the dashboard, 1 the top (use `order=asc`)",
+            "schema": {
+              "default": "createdAt",
+              "enum": [
+                "createdAt",
+                "position"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Any of these statuses. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ActiveStatus"
+              }
+            }
+          },
+          {
+            "name": "products",
+            "required": false,
+            "in": "query",
+            "description": "Product ids (`product.id`): rules that can affect the product (any of its variants). Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "locations",
+            "required": false,
+            "in": "query",
+            "description": "Location ids: rules that can affect bookings there. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)",
+            "schema": {
+              "format": "uuid",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "staffMembers",
+            "required": false,
+            "in": "query",
+            "description": "Staff member ids: rules that can affect their bookings. Repeat for several (`x=a&x=b`, `x[]=a`, `x[0]=a`)",
+            "schema": {
+              "format": "uuid",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRulePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, INVALID_CURSOR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "pricingRules_create",
+        "summary": "Create a pricing rule",
+        "description": "`adjustType` is required for `adjust`; `unit` for `set-price` and an `amount` adjustment, never for a `percentage` one; `per-booking` needs `applyMode: whole-booking`; a set price is 0 or more. A window is weekly (`day`) or dated (`fromDate`, `toDate`), ending after it starts; `endsOn` is on or after `startsOn`. A set price goes to the top of the list, an adjustment to the bottom. Records `pricing_rules/created`, and `pricing_rules/updated` with `position` for each rule a new set price moves down one place.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePricingRuleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MISSING_PERMISSION: under Own scope, a rule that targets staff other than yours, or none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/pricing-rules/{id}": {
+      "get": {
+        "operationId": "pricingRules_get",
+        "summary": "Get a pricing rule",
+        "description": "One of the store's live pricing rules.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Pricing rule id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRule"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRICING_RULE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "pricingRules_update",
+        "summary": "Update a pricing rule",
+        "description": "Only the fields sent change, checked on the whole rule; null clears a nullable field. `windows` and a target list sent replace the stored ones. Records `pricing_rules/updated` naming the fields that changed.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Pricing rule id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePricingRuleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingRule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MISSING_PERMISSION: under Own scope, targets that would make the rule not only yours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRICING_RULE_NOT_FOUND, PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "pricingRules_remove",
+        "summary": "Delete a pricing rule",
+        "description": "Booked lines keep their price. Records `pricing_rules/deleted`.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Pricing rule id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "MISSING_PERMISSION: under Own scope, or limited to some locations, a rule you see but may not change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRICING_RULE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/pricing-rules/order": {
+      "put": {
+        "operationId": "pricingRules_reorder",
+        "summary": "Reorder pricing rules",
+        "description": "Puts every live rule of the store in the order given, top first (`position` 1…n): where two set prices overlap, the higher one wins. `ids` names each live rule once. Needs Manage pricing rules for every rule of the store (an Own personal token is 403). Records `pricing_rules/updated` with `position` for each rule that moved.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPricingRulesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reordered"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: `ids` is not every live rule of the store, once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MISSING_PERMISSION: Manage pricing rules at Own scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/pricing-rules/preview": {
+      "post": {
+        "operationId": "pricingRules_preview",
+        "summary": "Preview pricing rules",
+        "description": "The price of a variant per 15 minutes from `from` to `to` (local dates, both included, 14 days at most), at a location and with a staff member when given, and which rules set it, with warnings. `draftRule` previews an unsaved rule, or a stored one changed (its `id`), without saving it. Under Own scope only your rules are named; the rates include every rule. Costs 5 of the rate limit.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricingPreviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED (also more than 14 days, or a draft that breaks a rule)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRODUCT_VARIANT_NOT_FOUND, PRODUCT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
+        ],
+        "security": [
+          {
+            "App token": []
+          }
+        ]
+      }
+    },
+    "/pricing-rules/quote": {
+      "post": {
+        "operationId": "pricingRules_quote",
+        "summary": "Quote a booking",
+        "description": "The price of a booking of the variant from `from` to `to` with the current rules, as a cart would take it: billed units of the variant, the unit price with the rules, the line total and the share of each rule. Under Own scope only your rules are listed; the price includes every rule. A booking is at most as long as the variant allows (its maximum length, else 31 days; never more than 366 days). Costs 2 of the rate limit.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricingQuoteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED (also `to` not after `from`, or a booking longer than the variant allows)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PRODUCT_VARIANT_NOT_FOUND, LOCATION_NOT_FOUND, STAFF_MEMBER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pricing rules"
         ],
         "security": [
           {
@@ -10663,7 +11297,16 @@
           },
           "originalUnitPrice": {
             "nullable": true,
-            "description": "Unit price before discounts",
+            "description": "The catalog unit price, before pricing rules and discounts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "nullable": true,
+            "description": "The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -10692,6 +11335,7 @@
         "required": [
           "quantity",
           "originalUnitPrice",
+          "adjustedUnitPrice",
           "discountedUnitPrice",
           "unitTax"
         ]
@@ -11856,6 +12500,43 @@
           "location"
         ]
       },
+      "OrderLinePriceAdjustment": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null without pricing_rules.view (at All)"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Off-peak mornings",
+            "description": "The internal name; null without pricing_rules.view (at All)"
+          },
+          "customerLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Off-peak",
+            "description": "What customers see next to the price"
+          },
+          "amount": {
+            "description": "For the whole line, signed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ruleId",
+          "name",
+          "customerLabel",
+          "amount"
+        ]
+      },
       "OrderAddOnLine": {
         "type": "object",
         "properties": {
@@ -11880,7 +12561,15 @@
             "example": 0
           },
           "originalUnitPrice": {
-            "description": "Unit price before discounts",
+            "description": "The catalog unit price, before pricing rules and discounts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "description": "The unit price before discounts. Pricing rules do not apply to add-ons, so it is always `originalUnitPrice`",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -11911,6 +12600,7 @@
           "quantity",
           "refundedQuantity",
           "originalUnitPrice",
+          "adjustedUnitPrice",
           "discountedUnitPrice",
           "unitTax"
         ]
@@ -11940,7 +12630,15 @@
             "example": 0
           },
           "originalUnitPrice": {
-            "description": "Unit price before discounts",
+            "description": "The catalog unit price, before pricing rules and discounts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "description": "The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -11962,6 +12660,13 @@
                 "$ref": "#/components/schemas/Money"
               }
             ]
+          },
+          "priceAdjustments": {
+            "description": "Each pricing rule's share of the line, frozen when it was priced; empty when no rule applied. They add up to (`adjustedUnitPrice` − `originalUnitPrice`) × `quantity`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLinePriceAdjustment"
+            }
           },
           "totalDiscount": {
             "description": "Discount on the line, add-ons excluded",
@@ -11992,8 +12697,10 @@
           "quantity",
           "refundedQuantity",
           "originalUnitPrice",
+          "adjustedUnitPrice",
           "discountedUnitPrice",
           "unitTax",
+          "priceAdjustments",
           "totalDiscount",
           "subtotal",
           "addOns"
@@ -12190,6 +12897,12 @@
               }
             ]
           },
+          "internalNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Note for the team, never shown to the customer",
+            "example": "Pays by bank transfer"
+          },
           "lineItems": {
             "type": "array",
             "items": {
@@ -12272,6 +12985,7 @@
           "customerDetails",
           "billingAddress",
           "deliveryAddress",
+          "internalNote",
           "lineItems",
           "appliedDiscounts",
           "transactions",
@@ -12363,7 +13077,15 @@
             "example": 1
           },
           "originalUnitPrice": {
-            "description": "Unit price before discounts",
+            "description": "The catalog unit price, before pricing rules and discounts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "description": "The unit price before discounts. Pricing rules do not apply to add-ons, so it is always `originalUnitPrice`",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -12391,6 +13113,7 @@
           "addOnId",
           "quantity",
           "originalUnitPrice",
+          "adjustedUnitPrice",
           "discountedUnitPrice",
           "unitTax"
         ]
@@ -12408,7 +13131,15 @@
             "description": "Billed units (hours, attendees)"
           },
           "originalUnitPrice": {
-            "description": "Unit price before discounts",
+            "description": "The catalog unit price, before pricing rules and discounts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "description": "The unit price after pricing rules (an increase, a decrease or a set price), before discounts; the same as `originalUnitPrice` when no rule applied",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -12440,6 +13171,13 @@
               }
             ]
           },
+          "priceAdjustments": {
+            "description": "Each pricing rule's share of the line, frozen when it was priced; empty when no rule applied. They add up to (`adjustedUnitPrice` − `originalUnitPrice`) × `quantity`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLinePriceAdjustment"
+            }
+          },
           "addOns": {
             "type": "array",
             "items": {
@@ -12451,9 +13189,11 @@
           "appointmentId",
           "quantity",
           "originalUnitPrice",
+          "adjustedUnitPrice",
           "discountedUnitPrice",
           "unitTax",
           "lineDiscount",
+          "priceAdjustments",
           "addOns"
         ]
       },
@@ -12644,6 +13384,17 @@
         "required": [
           "lineItems"
         ]
+      },
+      "UpdateOrderInput": {
+        "type": "object",
+        "properties": {
+          "internalNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Note for the team; null or a blank text clears it",
+            "maxLength": 5000
+          }
+        }
       },
       "MarkOrderPaidInput": {
         "type": "object",
@@ -14025,7 +14776,7 @@
           },
           "schedule": {
             "nullable": true,
-            "description": "The staff member's own working hours; null when they follow the store's",
+            "description": "The staff member's own working hours; null when they have none and can be booked at any time",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ScheduleSummary"
@@ -14101,7 +14852,7 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "The staff member's own schedule; null makes them follow the store's"
+            "description": "The staff member's own schedule; null for none: then they can be booked at any time"
           }
         }
       },
@@ -14222,7 +14973,7 @@
           },
           "schedule": {
             "nullable": true,
-            "description": "The location's opening hours; null when it follows the store's",
+            "description": "The location's opening hours; null when it has none and is open at any time",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ScheduleSummary"
@@ -14366,7 +15117,7 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "The location's own opening hours; null makes it follow the store's"
+            "description": "The location's own opening hours; null for none: then it is open at any time"
           },
           "type": {
             "type": "string",
@@ -14433,7 +15184,7 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "The location's own opening hours; null makes it follow the store's"
+            "description": "The location's own opening hours; null for none: then it is open at any time"
           },
           "type": {
             "type": "string",
@@ -14975,6 +15726,50 @@
           "toTime"
         ]
       },
+      "AvailabilitySlotPrice": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "100.00",
+            "description": "Decimal string, the lowest price"
+          },
+          "maxAmount": {
+            "type": "string",
+            "nullable": true,
+            "example": "150.00",
+            "description": "The highest, when it differs"
+          },
+          "baseAmount": {
+            "type": "string",
+            "example": "150.00",
+            "description": "The catalog price over the same time, before any rule"
+          },
+          "currencyCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "GBP",
+            "description": "ISO 4217 currency code"
+          },
+          "labels": {
+            "example": [
+              "Off-peak"
+            ],
+            "description": "Customer labels of the rules behind `amount`, in list order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "amount",
+          "maxAmount",
+          "baseAmount",
+          "currencyCode",
+          "labels"
+        ]
+      },
       "AvailabilitySlot": {
         "type": "object",
         "properties": {
@@ -15001,6 +15796,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "price": {
+            "description": "Sent only with `includePrice=true`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilitySlotPrice"
+              }
+            ]
           }
         },
         "required": [
@@ -15859,6 +16662,975 @@
         },
         "required": [
           "code"
+        ]
+      },
+      "PricingRuleWindow": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number",
+            "nullable": true,
+            "description": "Weekday, 1 = Monday … 7 = Sunday; null for dates"
+          },
+          "fromDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-12-24",
+            "description": "YYYY-MM-DD"
+          },
+          "toDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-12-26",
+            "description": "YYYY-MM-DD, included"
+          },
+          "fromTime": {
+            "type": "string",
+            "example": "08:00",
+            "description": "HH:mm, local time, included"
+          },
+          "toTime": {
+            "type": "string",
+            "example": "10:00",
+            "description": "HH:mm, local time, excluded; `24:00` is the end of the day"
+          }
+        },
+        "required": [
+          "day",
+          "fromDate",
+          "toDate",
+          "fromTime",
+          "toTime"
+        ]
+      },
+      "PricingRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Off-peak mornings",
+            "description": "Internal name, never shown to customers"
+          },
+          "customerLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Off-peak",
+            "description": "Shown to customers"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set-price",
+              "adjust"
+            ]
+          },
+          "adjustType": {
+            "type": "string",
+            "enum": [
+              "percentage",
+              "amount"
+            ],
+            "nullable": true,
+            "description": "null for `set-price`"
+          },
+          "value": {
+            "type": "string",
+            "example": "100.00",
+            "description": "Per attendee, a decimal string (two to four decimals). `set-price`: the price; `adjust`: signed, the percent or the amount in the store currency"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "per-hour",
+              "per-booking"
+            ],
+            "nullable": true,
+            "description": "null for a `percentage` adjustment"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": [
+              "pro-rata",
+              "whole-booking"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-04",
+            "description": "First date, included"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31",
+            "description": "Last date, included"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "example": "Europe/London",
+            "description": "The timezone dates and windows are read in; null: each booking's own"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActiveStatus"
+          },
+          "position": {
+            "type": "number",
+            "example": 1,
+            "description": "Place in the list, 1 the top (`PUT /pricing-rules/order` sets it)"
+          },
+          "windows": {
+            "description": "Weekly windows by day, then dated ones; empty: all day, every day between the dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRuleWindow"
+            }
+          },
+          "products": {
+            "description": "The products it targets, each with every variant (`variant` is the one it was saved with); empty: all",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSummary"
+            }
+          },
+          "locations": {
+            "description": "Only at these locations; empty: all",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationSummary"
+            }
+          },
+          "staffMembers": {
+            "description": "Only with these staff members; empty: all, and bookings without one",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffMemberSummary"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A reorder moves it too"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "customerLabel",
+          "kind",
+          "adjustType",
+          "value",
+          "unit",
+          "applyMode",
+          "startsOn",
+          "endsOn",
+          "timezone",
+          "status",
+          "position",
+          "windows",
+          "products",
+          "locations",
+          "staffMembers",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PricingRulePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRule"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ]
+      },
+      "PricingRuleWindowInput": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "nullable": true,
+            "description": "Weekday, 1 = Monday … 7 = Sunday; set for a weekly window, with no dates"
+          },
+          "fromDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-12-24",
+            "description": "YYYY-MM-DD, the first date of a dated window (no `day`)"
+          },
+          "toDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-12-26",
+            "description": "YYYY-MM-DD, the last date of a dated window (included)"
+          },
+          "fromTime": {
+            "type": "string",
+            "example": "08:00",
+            "description": "HH:mm, local time, included"
+          },
+          "toTime": {
+            "type": "string",
+            "example": "10:00",
+            "description": "HH:mm, local time, excluded; `24:00` is the end of the day"
+          }
+        },
+        "required": [
+          "fromTime",
+          "toTime"
+        ]
+      },
+      "CreatePricingRuleInput": {
+        "type": "object",
+        "properties": {
+          "customerLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "Off-peak",
+            "description": "Shown to customers next to the price; null shows nothing"
+          },
+          "adjustType": {
+            "type": "string",
+            "enum": [
+              "percentage",
+              "amount"
+            ],
+            "nullable": true,
+            "description": "Required for `adjust`, null for `set-price`"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "per-hour",
+              "per-booking"
+            ],
+            "nullable": true,
+            "description": "Required for `set-price` and an `amount` adjustment, null for a `percentage` one"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": [
+              "pro-rata",
+              "whole-booking"
+            ],
+            "default": "pro-rata",
+            "description": "`pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)"
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-04",
+            "description": "First date, included"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31",
+            "description": "Last date, included"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "example": "Europe/London",
+            "description": "IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)"
+          },
+          "status": {
+            "default": "active",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActiveStatus"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Off-peak mornings",
+            "description": "Internal name, never shown to customers"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set-price",
+              "adjust"
+            ],
+            "description": "`set-price`: the price; `adjust`: a percentage or an amount on top of the price"
+          },
+          "value": {
+            "type": "string",
+            "example": "100.00",
+            "pattern": "^-?\\d{1,8}(\\.\\d{1,4})?$",
+            "description": "Per attendee. `set-price`: the price, 0 or more. `adjust`: signed, the percent (`10` is +10 %) or the amount (`-10.00` is 10 off). Four decimals at most"
+          },
+          "windows": {
+            "maxItems": 100,
+            "description": "When it applies; empty: all day, every day between the dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRuleWindowInput"
+            }
+          },
+          "productIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Product ids (`product.id`): each covers every variant of the product; empty: every product",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locationIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Location ids; empty: every location",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "staffMemberIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Staff member ids; empty: every staff member, and bookings without one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "value",
+          "windows",
+          "productIds",
+          "locationIds",
+          "staffMemberIds"
+        ]
+      },
+      "UpdatePricingRuleInput": {
+        "type": "object",
+        "properties": {
+          "customerLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "Off-peak",
+            "description": "Shown to customers next to the price; null shows nothing"
+          },
+          "adjustType": {
+            "type": "string",
+            "enum": [
+              "percentage",
+              "amount"
+            ],
+            "nullable": true,
+            "description": "Required for `adjust`, null for `set-price`"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "per-hour",
+              "per-booking"
+            ],
+            "nullable": true,
+            "description": "Required for `set-price` and an `amount` adjustment, null for a `percentage` one"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": [
+              "pro-rata",
+              "whole-booking"
+            ],
+            "default": "pro-rata",
+            "description": "`pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)"
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-04",
+            "description": "First date, included"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31",
+            "description": "Last date, included"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "example": "Europe/London",
+            "description": "IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)"
+          },
+          "status": {
+            "default": "active",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActiveStatus"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set-price",
+              "adjust"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "example": "90.00",
+            "pattern": "^-?\\d{1,8}(\\.\\d{1,4})?$",
+            "description": "Per attendee; signed for `adjust`. Four decimals at most"
+          },
+          "windows": {
+            "maxItems": 100,
+            "description": "Replaces the windows; empty: all day, every day between the dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRuleWindowInput"
+            }
+          },
+          "productIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Replaces the products (`product.id`, every variant of each); empty: every product",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locationIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Replaces the locations; empty: every location",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "staffMemberIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Replaces the staff members; empty: every staff member, and bookings without one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ReorderPricingRulesInput": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 1000,
+            "description": "Every live rule id of the store, once, top first",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "PricingDraftRuleInput": {
+        "type": "object",
+        "properties": {
+          "customerLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "Off-peak",
+            "description": "Shown to customers next to the price; null shows nothing"
+          },
+          "adjustType": {
+            "type": "string",
+            "enum": [
+              "percentage",
+              "amount"
+            ],
+            "nullable": true,
+            "description": "Required for `adjust`, null for `set-price`"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "per-hour",
+              "per-booking"
+            ],
+            "nullable": true,
+            "description": "Required for `set-price` and an `amount` adjustment, null for a `percentage` one"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": [
+              "pro-rata",
+              "whole-booking"
+            ],
+            "default": "pro-rata",
+            "description": "`pro-rata`: only the booked minutes inside a window; `whole-booking`: the whole booking when it starts inside a window (required with `per-booking`)"
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-04",
+            "description": "First date, included"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31",
+            "description": "Last date, included"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "example": "Europe/London",
+            "description": "IANA timezone the dates and windows are read in; null: each booking's own (its service's, location's or staff member's schedule, else the store's)"
+          },
+          "status": {
+            "default": "active",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActiveStatus"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Off-peak mornings",
+            "description": "Internal name, never shown to customers"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set-price",
+              "adjust"
+            ],
+            "description": "`set-price`: the price; `adjust`: a percentage or an amount on top of the price"
+          },
+          "value": {
+            "type": "string",
+            "example": "100.00",
+            "pattern": "^-?\\d{1,8}(\\.\\d{1,4})?$",
+            "description": "Per attendee. `set-price`: the price, 0 or more. `adjust`: signed, the percent (`10` is +10 %) or the amount (`-10.00` is 10 off). Four decimals at most"
+          },
+          "windows": {
+            "maxItems": 100,
+            "description": "When it applies; empty: all day, every day between the dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRuleWindowInput"
+            }
+          },
+          "productIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Product ids (`product.id`): each covers every variant of the product; empty: every product",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locationIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Location ids; empty: every location",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "staffMemberIds": {
+            "maxItems": 250,
+            "uniqueItems": true,
+            "description": "Staff member ids; empty: every staff member, and bookings without one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The stored rule this draft edits; omitted, the draft is a new rule (`draft` in the answer)"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "value",
+          "windows",
+          "productIds",
+          "locationIds",
+          "staffMemberIds"
+        ]
+      },
+      "PricingPreviewInput": {
+        "type": "object",
+        "properties": {
+          "productVariantId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The variant to preview (`product.variant.id`)"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "example": "2027-01-04",
+            "description": "First local date (YYYY-MM-DD)"
+          },
+          "to": {
+            "type": "string",
+            "example": "2027-01-10",
+            "description": "Last local date (YYYY-MM-DD), included; 14 days at most from `from`"
+          },
+          "draftRule": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PricingDraftRuleInput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "productVariantId",
+          "from",
+          "to"
+        ]
+      },
+      "PricingPreviewCell": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC"
+          },
+          "ratePerHour": {
+            "type": "string",
+            "example": "100.00",
+            "description": "Per attendee per hour, a decimal string in the store currency"
+          },
+          "setPriceRuleId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The set price that wins here"
+          },
+          "adjustRuleIds": {
+            "description": "The adjustments that apply here",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "ratePerHour",
+          "setPriceRuleId",
+          "adjustRuleIds"
+        ]
+      },
+      "PricingPreviewRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set-price",
+              "adjust"
+            ]
+          },
+          "customerLabel": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "customerLabel"
+        ]
+      },
+      "PricingPreviewWarning": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SHADOWED",
+              "OVERRIDES",
+              "CLAMPED_TO_ZERO",
+              "NO_MATCH",
+              "TIMEZONE_MISMATCH"
+            ]
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "otherRuleId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "ruleId"
+        ]
+      },
+      "PricingPreview": {
+        "type": "object",
+        "properties": {
+          "currencyCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "GBP",
+            "description": "ISO 4217 currency code"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/London",
+            "description": "The timezone the dates are read in"
+          },
+          "basePricePerHour": {
+            "type": "string",
+            "example": "150.00",
+            "description": "The catalog price per attendee per hour, a decimal string"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingPreviewCell"
+            }
+          },
+          "rules": {
+            "description": "Every rule a cell or a warning names",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingPreviewRule"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingPreviewWarning"
+            }
+          }
+        },
+        "required": [
+          "currencyCode",
+          "timezone",
+          "basePricePerHour",
+          "cells",
+          "rules",
+          "warnings"
+        ]
+      },
+      "PricingQuoteInput": {
+        "type": "object",
+        "properties": {
+          "productVariantId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The variant booked (`product.variant.id`)"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "example": "2027-01-04T09:00:00Z",
+            "description": "Start, `YYYY-MM-DDTHH:mm[:ss[.fff]]` then `Z`, `±HH:mm` or nothing (UTC)"
+          },
+          "to": {
+            "type": "string",
+            "example": "2027-01-04T11:00:00Z",
+            "description": "End, after the start, in the same form as `from`; at most the variant's maximum length (else 31 days, never more than 366) after it"
+          },
+          "attendees": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "productVariantId",
+          "from",
+          "to"
+        ]
+      },
+      "PricingQuoteAdjustment": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "customerLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "description": "For the whole line, signed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ruleId",
+          "name",
+          "customerLabel",
+          "amount"
+        ]
+      },
+      "PricingQuote": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "number",
+            "description": "Billed units: the booked time over the variant duration, rounded up"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Units × attendees"
+          },
+          "originalUnitPrice": {
+            "description": "The catalog unit price, before pricing rules",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjustedUnitPrice": {
+            "description": "The unit price with the rules",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "lineTotal": {
+            "description": "`adjustedUnitPrice` × `quantity`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ]
+          },
+          "adjusted": {
+            "type": "boolean",
+            "description": "False when no rule applies (`adjustedUnitPrice` is `originalUnitPrice`)"
+          },
+          "priceAdjustments": {
+            "description": "The share of each rule; they add up to the line total less `originalUnitPrice` × `quantity`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingQuoteAdjustment"
+            }
+          }
+        },
+        "required": [
+          "units",
+          "quantity",
+          "originalUnitPrice",
+          "adjustedUnitPrice",
+          "lineTotal",
+          "adjusted",
+          "priceAdjustments"
         ]
       },
       "QuestionFileConfig": {

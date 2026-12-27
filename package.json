@@ -1,7 +1,6 @@
 {
 	"name": "@opencals/admin-sdk",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Type-safe SDK for the Opencals Admin API (2027-01): a generated client, errors, cursor pagination and webhook verification for apps.",
 	"license": "MIT",
 	"type": "module",

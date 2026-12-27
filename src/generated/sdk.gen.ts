@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, Options as Options2, TDataShape } from './client/index.js';
-import type { AddOnsCreateData, AddOnsCreateErrors, AddOnsCreateResponses, AddOnsDeleteData, AddOnsDeleteErrors, AddOnsDeleteResponses, AddOnsGetData, AddOnsGetErrors, AddOnsGetResponses, AddOnsListData, AddOnsListErrors, AddOnsListResponses, AddOnsSetLocationsData, AddOnsSetLocationsErrors, AddOnsSetLocationsResponses, AddOnsSetProductVariantsData, AddOnsSetProductVariantsErrors, AddOnsSetProductVariantsResponses, AddOnsSetStaffMembersData, AddOnsSetStaffMembersErrors, AddOnsSetStaffMembersResponses, AddOnsUpdateData, AddOnsUpdateErrors, AddOnsUpdateResponses, AppointmentsCancelData, AppointmentsCancelErrors, AppointmentsCancelResponses, AppointmentsCompleteData, AppointmentsCompleteErrors, AppointmentsCompleteResponses, AppointmentsConfirmData, AppointmentsConfirmErrors, AppointmentsConfirmResponses, AppointmentsCreateData, AppointmentsCreateErrors, AppointmentsCreateResponses, AppointmentsGetData, AppointmentsGetErrors, AppointmentsGetResponses, AppointmentsListData, AppointmentsListErrors, AppointmentsListResponses, AppointmentsRescheduleData, AppointmentsRescheduleErrors, AppointmentsRescheduleResponses, AppointmentsUpdateData, AppointmentsUpdateErrors, AppointmentsUpdateResponses, AvailabilityGetData, AvailabilityGetErrors, AvailabilityGetResponses, CheckoutQuestionsCreateData, CheckoutQuestionsCreateErrors, CheckoutQuestionsCreateResponses, CheckoutQuestionsDeleteData, CheckoutQuestionsDeleteErrors, CheckoutQuestionsDeleteResponses, CheckoutQuestionsDeleteTranslationData, CheckoutQuestionsDeleteTranslationErrors, CheckoutQuestionsDeleteTranslationResponses, CheckoutQuestionsGetData, CheckoutQuestionsGetErrors, CheckoutQuestionsGetResponses, CheckoutQuestionsListData, CheckoutQuestionsListErrors, CheckoutQuestionsListResponses, CheckoutQuestionsSetTranslationData, CheckoutQuestionsSetTranslationErrors, CheckoutQuestionsSetTranslationResponses, CheckoutQuestionsUpdateData, CheckoutQuestionsUpdateErrors, CheckoutQuestionsUpdateResponses, CollectionsCreateData, CollectionsCreateErrors, CollectionsCreateResponses, CollectionsDeleteData, CollectionsDeleteErrors, CollectionsDeleteResponses, CollectionsGetData, CollectionsGetErrors, CollectionsGetResponses, CollectionsListData, CollectionsListErrors, CollectionsListResponses, CollectionsSetProductVariantsData, CollectionsSetProductVariantsErrors, CollectionsSetProductVariantsResponses, CollectionsUpdateData, CollectionsUpdateErrors, CollectionsUpdateResponses, ConnectionDisconnectData, ConnectionDisconnectErrors, ConnectionDisconnectResponses, ConnectionGetData, ConnectionGetResponses, CustomersCreateData, CustomersCreateErrors, CustomersCreateResponses, CustomersGetData, CustomersGetErrors, CustomersGetResponses, CustomersListData, CustomersListErrors, CustomersListResponses, CustomersUpdateData, CustomersUpdateErrors, CustomersUpdateResponses, DiscountsAdjustData, DiscountsAdjustErrors, DiscountsAdjustResponses, DiscountsCreateCodeData, DiscountsCreateCodeErrors, DiscountsCreateCodeResponses, DiscountsCreateData, DiscountsCreateErrors, DiscountsCreateResponses, DiscountsGetData, DiscountsGetErrors, DiscountsGetResponses, DiscountsListCodesData, DiscountsListCodesErrors, DiscountsListCodesResponses, DiscountsListData, DiscountsListErrors, DiscountsListResponses, DiscountsRemoveCodeData, DiscountsRemoveCodeErrors, DiscountsRemoveCodeResponses, DiscountsRemoveData, DiscountsRemoveErrors, DiscountsRemoveResponses, DiscountsUpdateData, DiscountsUpdateErrors, DiscountsUpdateResponses, FeedbackQuestionsCreateData, FeedbackQuestionsCreateErrors, FeedbackQuestionsCreateResponses, FeedbackQuestionsDeleteData, FeedbackQuestionsDeleteErrors, FeedbackQuestionsDeleteResponses, FeedbackQuestionsDeleteTranslationData, FeedbackQuestionsDeleteTranslationErrors, FeedbackQuestionsDeleteTranslationResponses, FeedbackQuestionsGetData, FeedbackQuestionsGetErrors, FeedbackQuestionsGetResponses, FeedbackQuestionsListData, FeedbackQuestionsListErrors, FeedbackQuestionsListResponses, FeedbackQuestionsSetTranslationData, FeedbackQuestionsSetTranslationErrors, FeedbackQuestionsSetTranslationResponses, FeedbackQuestionsUpdateData, FeedbackQuestionsUpdateErrors, FeedbackQuestionsUpdateResponses, InstallationUninstallData, InstallationUninstallErrors, InstallationUninstallResponses, LocationsCreateData, LocationsCreateErrors, LocationsCreateResponses, LocationsGetData, LocationsGetErrors, LocationsGetResponses, LocationsListData, LocationsListErrors, LocationsListResponses, LocationsRemoveData, LocationsRemoveErrors, LocationsRemoveResponses, LocationsUpdateData, LocationsUpdateErrors, LocationsUpdateResponses, MetafieldsDeleteOfAppointmentData, MetafieldsDeleteOfAppointmentErrors, MetafieldsDeleteOfAppointmentResponses, MetafieldsDeleteOfCustomerData, MetafieldsDeleteOfCustomerErrors, MetafieldsDeleteOfCustomerResponses, MetafieldsDeleteOfLocationData, MetafieldsDeleteOfLocationErrors, MetafieldsDeleteOfLocationResponses, MetafieldsDeleteOfOrderData, MetafieldsDeleteOfOrderErrors, MetafieldsDeleteOfOrderResponses, MetafieldsDeleteOfProductData, MetafieldsDeleteOfProductErrors, MetafieldsDeleteOfProductResponses, MetafieldsDeleteOfStaffMemberData, MetafieldsDeleteOfStaffMemberErrors, MetafieldsDeleteOfStaffMemberResponses, MetafieldsDeleteOfStoreData, MetafieldsDeleteOfStoreErrors, MetafieldsDeleteOfStoreResponses, MetafieldsGetOfAppointmentData, MetafieldsGetOfAppointmentErrors, MetafieldsGetOfAppointmentResponses, MetafieldsGetOfCustomerData, MetafieldsGetOfCustomerErrors, MetafieldsGetOfCustomerResponses, MetafieldsGetOfLocationData, MetafieldsGetOfLocationErrors, MetafieldsGetOfLocationResponses, MetafieldsGetOfOrderData, MetafieldsGetOfOrderErrors, MetafieldsGetOfOrderResponses, MetafieldsGetOfProductData, MetafieldsGetOfProductErrors, MetafieldsGetOfProductResponses, MetafieldsGetOfStaffMemberData, MetafieldsGetOfStaffMemberErrors, MetafieldsGetOfStaffMemberResponses, MetafieldsGetOfStoreData, MetafieldsGetOfStoreErrors, MetafieldsGetOfStoreResponses, MetafieldsListOfAppointmentData, MetafieldsListOfAppointmentErrors, MetafieldsListOfAppointmentResponses, MetafieldsListOfCustomerData, MetafieldsListOfCustomerErrors, MetafieldsListOfCustomerResponses, MetafieldsListOfLocationData, MetafieldsListOfLocationErrors, MetafieldsListOfLocationResponses, MetafieldsListOfOrderData, MetafieldsListOfOrderErrors, MetafieldsListOfOrderResponses, MetafieldsListOfProductData, MetafieldsListOfProductErrors, MetafieldsListOfProductResponses, MetafieldsListOfStaffMemberData, MetafieldsListOfStaffMemberErrors, MetafieldsListOfStaffMemberResponses, MetafieldsListOfStoreData, MetafieldsListOfStoreErrors, MetafieldsListOfStoreResponses, MetafieldsSetOfAppointmentData, MetafieldsSetOfAppointmentErrors, MetafieldsSetOfAppointmentResponses, MetafieldsSetOfCustomerData, MetafieldsSetOfCustomerErrors, MetafieldsSetOfCustomerResponses, MetafieldsSetOfLocationData, MetafieldsSetOfLocationErrors, MetafieldsSetOfLocationResponses, MetafieldsSetOfOrderData, MetafieldsSetOfOrderErrors, MetafieldsSetOfOrderResponses, MetafieldsSetOfProductData, MetafieldsSetOfProductErrors, MetafieldsSetOfProductResponses, MetafieldsSetOfStaffMemberData, MetafieldsSetOfStaffMemberErrors, MetafieldsSetOfStaffMemberResponses, MetafieldsSetOfStoreData, MetafieldsSetOfStoreErrors, MetafieldsSetOfStoreResponses, OrdersCreateData, OrdersCreateErrors, OrdersCreateResponses, OrdersGetData, OrdersGetErrors, OrdersGetResponses, OrdersListData, OrdersListErrors, OrdersListResponses, OrdersMarkPaidData, OrdersMarkPaidErrors, OrdersMarkPaidResponses, OrdersPreviewData, OrdersPreviewErrors, OrdersPreviewResponses, OrdersRefundData, OrdersRefundErrors, OrdersRefundResponses, PoolsCreateData, PoolsCreateErrors, PoolsCreateResponses, PoolsDeleteData, PoolsDeleteErrors, PoolsDeleteResponses, PoolsGetData, PoolsGetErrors, PoolsGetResponses, PoolsListData, PoolsListErrors, PoolsListResponses, PoolsSetProductVariantsData, PoolsSetProductVariantsErrors, PoolsSetProductVariantsResponses, PoolsUpdateData, PoolsUpdateErrors, PoolsUpdateResponses, ProductImagesConfirmData, ProductImagesConfirmErrors, ProductImagesConfirmResponses, ProductImagesCreateData, ProductImagesCreateErrors, ProductImagesCreateResponses, ProductsCreateData, ProductsCreateErrors, ProductsCreateResponses, ProductsCreateVariantData, ProductsCreateVariantErrors, ProductsCreateVariantResponses, ProductsDeleteData, ProductsDeleteErrors, ProductsDeleteResponses, ProductsDeleteVariantData, ProductsDeleteVariantErrors, ProductsDeleteVariantResponses, ProductsGetData, ProductsGetErrors, ProductsGetResponses, ProductsListData, ProductsListErrors, ProductsListResponses, ProductsSetAddOnsData, ProductsSetAddOnsErrors, ProductsSetAddOnsResponses, ProductsSetCheckoutQuestionsData, ProductsSetCheckoutQuestionsErrors, ProductsSetCheckoutQuestionsResponses, ProductsSetCollectionsData, ProductsSetCollectionsErrors, ProductsSetCollectionsResponses, ProductsSetFeedbackQuestionsData, ProductsSetFeedbackQuestionsErrors, ProductsSetFeedbackQuestionsResponses, ProductsSetImagesData, ProductsSetImagesErrors, ProductsSetImagesResponses, ProductsSetLocationsData, ProductsSetLocationsErrors, ProductsSetLocationsResponses, ProductsSetStaffMembersData, ProductsSetStaffMembersErrors, ProductsSetStaffMembersResponses, ProductsUpdateData, ProductsUpdateErrors, ProductsUpdateResponses, ProductsUpdateVariantData, ProductsUpdateVariantErrors, ProductsUpdateVariantResponses, SchedulesBlockTimeData, SchedulesBlockTimeErrors, SchedulesBlockTimeResponses, SchedulesCreateData, SchedulesCreateErrors, SchedulesCreateResponses, SchedulesDeleteData, SchedulesDeleteErrors, SchedulesDeleteResponses, SchedulesGetData, SchedulesGetErrors, SchedulesGetResponses, SchedulesListData, SchedulesListErrors, SchedulesListResponses, SchedulesPutWorkingHoursData, SchedulesPutWorkingHoursErrors, SchedulesPutWorkingHoursResponses, SchedulesUnblockTimeData, SchedulesUnblockTimeErrors, SchedulesUnblockTimeResponses, SchedulesUpdateData, SchedulesUpdateErrors, SchedulesUpdateResponses, StaffMemberImagesConfirmData, StaffMemberImagesConfirmErrors, StaffMemberImagesConfirmResponses, StaffMemberImagesCreateData, StaffMemberImagesCreateErrors, StaffMemberImagesCreateResponses, StaffMembersGetData, StaffMembersGetErrors, StaffMembersGetResponses, StaffMembersListData, StaffMembersListErrors, StaffMembersListResponses, StaffMembersSetLocationsData, StaffMembersSetLocationsErrors, StaffMembersSetLocationsResponses, StaffMembersUpdateData, StaffMembersUpdateErrors, StaffMembersUpdateResponses, StoreGetData, StoreGetResponses, TeamMembersGetData, TeamMembersGetErrors, TeamMembersGetResponses, TeamMembersListData, TeamMembersListErrors, TeamMembersListResponses, WebhookSubscriptionsCreateData, WebhookSubscriptionsCreateErrors, WebhookSubscriptionsCreateResponses, WebhookSubscriptionsDeleteData, WebhookSubscriptionsDeleteErrors, WebhookSubscriptionsDeleteResponses, WebhookSubscriptionsListData, WebhookSubscriptionsListErrors, WebhookSubscriptionsListResponses } from './types.gen.js';
+import type { AddOnsCreateData, AddOnsCreateErrors, AddOnsCreateResponses, AddOnsDeleteData, AddOnsDeleteErrors, AddOnsDeleteResponses, AddOnsGetData, AddOnsGetErrors, AddOnsGetResponses, AddOnsListData, AddOnsListErrors, AddOnsListResponses, AddOnsSetLocationsData, AddOnsSetLocationsErrors, AddOnsSetLocationsResponses, AddOnsSetProductVariantsData, AddOnsSetProductVariantsErrors, AddOnsSetProductVariantsResponses, AddOnsSetStaffMembersData, AddOnsSetStaffMembersErrors, AddOnsSetStaffMembersResponses, AddOnsUpdateData, AddOnsUpdateErrors, AddOnsUpdateResponses, AppointmentsCancelData, AppointmentsCancelErrors, AppointmentsCancelResponses, AppointmentsCompleteData, AppointmentsCompleteErrors, AppointmentsCompleteResponses, AppointmentsConfirmData, AppointmentsConfirmErrors, AppointmentsConfirmResponses, AppointmentsCreateData, AppointmentsCreateErrors, AppointmentsCreateResponses, AppointmentsGetData, AppointmentsGetErrors, AppointmentsGetResponses, AppointmentsListData, AppointmentsListErrors, AppointmentsListResponses, AppointmentsRescheduleData, AppointmentsRescheduleErrors, AppointmentsRescheduleResponses, AppointmentsUpdateData, AppointmentsUpdateErrors, AppointmentsUpdateResponses, AvailabilityGetData, AvailabilityGetErrors, AvailabilityGetResponses, CheckoutQuestionsCreateData, CheckoutQuestionsCreateErrors, CheckoutQuestionsCreateResponses, CheckoutQuestionsDeleteData, CheckoutQuestionsDeleteErrors, CheckoutQuestionsDeleteResponses, CheckoutQuestionsDeleteTranslationData, CheckoutQuestionsDeleteTranslationErrors, CheckoutQuestionsDeleteTranslationResponses, CheckoutQuestionsGetData, CheckoutQuestionsGetErrors, CheckoutQuestionsGetResponses, CheckoutQuestionsListData, CheckoutQuestionsListErrors, CheckoutQuestionsListResponses, CheckoutQuestionsSetTranslationData, CheckoutQuestionsSetTranslationErrors, CheckoutQuestionsSetTranslationResponses, CheckoutQuestionsUpdateData, CheckoutQuestionsUpdateErrors, CheckoutQuestionsUpdateResponses, CollectionsCreateData, CollectionsCreateErrors, CollectionsCreateResponses, CollectionsDeleteData, CollectionsDeleteErrors, CollectionsDeleteResponses, CollectionsGetData, CollectionsGetErrors, CollectionsGetResponses, CollectionsListData, CollectionsListErrors, CollectionsListResponses, CollectionsSetProductVariantsData, CollectionsSetProductVariantsErrors, CollectionsSetProductVariantsResponses, CollectionsUpdateData, CollectionsUpdateErrors, CollectionsUpdateResponses, ConnectionDisconnectData, ConnectionDisconnectErrors, ConnectionDisconnectResponses, ConnectionGetData, ConnectionGetResponses, CustomersCreateData, CustomersCreateErrors, CustomersCreateResponses, CustomersGetData, CustomersGetErrors, CustomersGetResponses, CustomersListData, CustomersListErrors, CustomersListResponses, CustomersUpdateData, CustomersUpdateErrors, CustomersUpdateResponses, DiscountsAdjustData, DiscountsAdjustErrors, DiscountsAdjustResponses, DiscountsCreateCodeData, DiscountsCreateCodeErrors, DiscountsCreateCodeResponses, DiscountsCreateData, DiscountsCreateErrors, DiscountsCreateResponses, DiscountsGetData, DiscountsGetErrors, DiscountsGetResponses, DiscountsListCodesData, DiscountsListCodesErrors, DiscountsListCodesResponses, DiscountsListData, DiscountsListErrors, DiscountsListResponses, DiscountsRemoveCodeData, DiscountsRemoveCodeErrors, DiscountsRemoveCodeResponses, DiscountsRemoveData, DiscountsRemoveErrors, DiscountsRemoveResponses, DiscountsUpdateData, DiscountsUpdateErrors, DiscountsUpdateResponses, FeedbackQuestionsCreateData, FeedbackQuestionsCreateErrors, FeedbackQuestionsCreateResponses, FeedbackQuestionsDeleteData, FeedbackQuestionsDeleteErrors, FeedbackQuestionsDeleteResponses, FeedbackQuestionsDeleteTranslationData, FeedbackQuestionsDeleteTranslationErrors, FeedbackQuestionsDeleteTranslationResponses, FeedbackQuestionsGetData, FeedbackQuestionsGetErrors, FeedbackQuestionsGetResponses, FeedbackQuestionsListData, FeedbackQuestionsListErrors, FeedbackQuestionsListResponses, FeedbackQuestionsSetTranslationData, FeedbackQuestionsSetTranslationErrors, FeedbackQuestionsSetTranslationResponses, FeedbackQuestionsUpdateData, FeedbackQuestionsUpdateErrors, FeedbackQuestionsUpdateResponses, InstallationUninstallData, InstallationUninstallErrors, InstallationUninstallResponses, LocationsCreateData, LocationsCreateErrors, LocationsCreateResponses, LocationsGetData, LocationsGetErrors, LocationsGetResponses, LocationsListData, LocationsListErrors, LocationsListResponses, LocationsRemoveData, LocationsRemoveErrors, LocationsRemoveResponses, LocationsUpdateData, LocationsUpdateErrors, LocationsUpdateResponses, MetafieldsDeleteOfAppointmentData, MetafieldsDeleteOfAppointmentErrors, MetafieldsDeleteOfAppointmentResponses, MetafieldsDeleteOfCustomerData, MetafieldsDeleteOfCustomerErrors, MetafieldsDeleteOfCustomerResponses, MetafieldsDeleteOfLocationData, MetafieldsDeleteOfLocationErrors, MetafieldsDeleteOfLocationResponses, MetafieldsDeleteOfOrderData, MetafieldsDeleteOfOrderErrors, MetafieldsDeleteOfOrderResponses, MetafieldsDeleteOfProductData, MetafieldsDeleteOfProductErrors, MetafieldsDeleteOfProductResponses, MetafieldsDeleteOfStaffMemberData, MetafieldsDeleteOfStaffMemberErrors, MetafieldsDeleteOfStaffMemberResponses, MetafieldsDeleteOfStoreData, MetafieldsDeleteOfStoreErrors, MetafieldsDeleteOfStoreResponses, MetafieldsGetOfAppointmentData, MetafieldsGetOfAppointmentErrors, MetafieldsGetOfAppointmentResponses, MetafieldsGetOfCustomerData, MetafieldsGetOfCustomerErrors, MetafieldsGetOfCustomerResponses, MetafieldsGetOfLocationData, MetafieldsGetOfLocationErrors, MetafieldsGetOfLocationResponses, MetafieldsGetOfOrderData, MetafieldsGetOfOrderErrors, MetafieldsGetOfOrderResponses, MetafieldsGetOfProductData, MetafieldsGetOfProductErrors, MetafieldsGetOfProductResponses, MetafieldsGetOfStaffMemberData, MetafieldsGetOfStaffMemberErrors, MetafieldsGetOfStaffMemberResponses, MetafieldsGetOfStoreData, MetafieldsGetOfStoreErrors, MetafieldsGetOfStoreResponses, MetafieldsListOfAppointmentData, MetafieldsListOfAppointmentErrors, MetafieldsListOfAppointmentResponses, MetafieldsListOfCustomerData, MetafieldsListOfCustomerErrors, MetafieldsListOfCustomerResponses, MetafieldsListOfLocationData, MetafieldsListOfLocationErrors, MetafieldsListOfLocationResponses, MetafieldsListOfOrderData, MetafieldsListOfOrderErrors, MetafieldsListOfOrderResponses, MetafieldsListOfProductData, MetafieldsListOfProductErrors, MetafieldsListOfProductResponses, MetafieldsListOfStaffMemberData, MetafieldsListOfStaffMemberErrors, MetafieldsListOfStaffMemberResponses, MetafieldsListOfStoreData, MetafieldsListOfStoreErrors, MetafieldsListOfStoreResponses, MetafieldsSetOfAppointmentData, MetafieldsSetOfAppointmentErrors, MetafieldsSetOfAppointmentResponses, MetafieldsSetOfCustomerData, MetafieldsSetOfCustomerErrors, MetafieldsSetOfCustomerResponses, MetafieldsSetOfLocationData, MetafieldsSetOfLocationErrors, MetafieldsSetOfLocationResponses, MetafieldsSetOfOrderData, MetafieldsSetOfOrderErrors, MetafieldsSetOfOrderResponses, MetafieldsSetOfProductData, MetafieldsSetOfProductErrors, MetafieldsSetOfProductResponses, MetafieldsSetOfStaffMemberData, MetafieldsSetOfStaffMemberErrors, MetafieldsSetOfStaffMemberResponses, MetafieldsSetOfStoreData, MetafieldsSetOfStoreErrors, MetafieldsSetOfStoreResponses, OrdersCreateData, OrdersCreateErrors, OrdersCreateResponses, OrdersGetData, OrdersGetErrors, OrdersGetResponses, OrdersListData, OrdersListErrors, OrdersListResponses, OrdersMarkPaidData, OrdersMarkPaidErrors, OrdersMarkPaidResponses, OrdersPreviewData, OrdersPreviewErrors, OrdersPreviewResponses, OrdersRefundData, OrdersRefundErrors, OrdersRefundResponses, OrdersUpdateData, OrdersUpdateErrors, OrdersUpdateResponses, PoolsCreateData, PoolsCreateErrors, PoolsCreateResponses, PoolsDeleteData, PoolsDeleteErrors, PoolsDeleteResponses, PoolsGetData, PoolsGetErrors, PoolsGetResponses, PoolsListData, PoolsListErrors, PoolsListResponses, PoolsSetProductVariantsData, PoolsSetProductVariantsErrors, PoolsSetProductVariantsResponses, PoolsUpdateData, PoolsUpdateErrors, PoolsUpdateResponses, PricingRulesCreateData, PricingRulesCreateErrors, PricingRulesCreateResponses, PricingRulesGetData, PricingRulesGetErrors, PricingRulesGetResponses, PricingRulesListData, PricingRulesListErrors, PricingRulesListResponses, PricingRulesPreviewData, PricingRulesPreviewErrors, PricingRulesPreviewResponses, PricingRulesQuoteData, PricingRulesQuoteErrors, PricingRulesQuoteResponses, PricingRulesRemoveData, PricingRulesRemoveErrors, PricingRulesRemoveResponses, PricingRulesReorderData, PricingRulesReorderErrors, PricingRulesReorderResponses, PricingRulesUpdateData, PricingRulesUpdateErrors, PricingRulesUpdateResponses, ProductImagesConfirmData, ProductImagesConfirmErrors, ProductImagesConfirmResponses, ProductImagesCreateData, ProductImagesCreateErrors, ProductImagesCreateResponses, ProductsCreateData, ProductsCreateErrors, ProductsCreateResponses, ProductsCreateVariantData, ProductsCreateVariantErrors, ProductsCreateVariantResponses, ProductsDeleteData, ProductsDeleteErrors, ProductsDeleteResponses, ProductsDeleteVariantData, ProductsDeleteVariantErrors, ProductsDeleteVariantResponses, ProductsGetData, ProductsGetErrors, ProductsGetResponses, ProductsListData, ProductsListErrors, ProductsListResponses, ProductsSetAddOnsData, ProductsSetAddOnsErrors, ProductsSetAddOnsResponses, ProductsSetCheckoutQuestionsData, ProductsSetCheckoutQuestionsErrors, ProductsSetCheckoutQuestionsResponses, ProductsSetCollectionsData, ProductsSetCollectionsErrors, ProductsSetCollectionsResponses, ProductsSetFeedbackQuestionsData, ProductsSetFeedbackQuestionsErrors, ProductsSetFeedbackQuestionsResponses, ProductsSetImagesData, ProductsSetImagesErrors, ProductsSetImagesResponses, ProductsSetLocationsData, ProductsSetLocationsErrors, ProductsSetLocationsResponses, ProductsSetStaffMembersData, ProductsSetStaffMembersErrors, ProductsSetStaffMembersResponses, ProductsUpdateData, ProductsUpdateErrors, ProductsUpdateResponses, ProductsUpdateVariantData, ProductsUpdateVariantErrors, ProductsUpdateVariantResponses, SchedulesBlockTimeData, SchedulesBlockTimeErrors, SchedulesBlockTimeResponses, SchedulesCreateData, SchedulesCreateErrors, SchedulesCreateResponses, SchedulesDeleteData, SchedulesDeleteErrors, SchedulesDeleteResponses, SchedulesGetData, SchedulesGetErrors, SchedulesGetResponses, SchedulesListData, SchedulesListErrors, SchedulesListResponses, SchedulesPutWorkingHoursData, SchedulesPutWorkingHoursErrors, SchedulesPutWorkingHoursResponses, SchedulesUnblockTimeData, SchedulesUnblockTimeErrors, SchedulesUnblockTimeResponses, SchedulesUpdateData, SchedulesUpdateErrors, SchedulesUpdateResponses, StaffMemberImagesConfirmData, StaffMemberImagesConfirmErrors, StaffMemberImagesConfirmResponses, StaffMemberImagesCreateData, StaffMemberImagesCreateErrors, StaffMemberImagesCreateResponses, StaffMembersGetData, StaffMembersGetErrors, StaffMembersGetResponses, StaffMembersListData, StaffMembersListErrors, StaffMembersListResponses, StaffMembersSetLocationsData, StaffMembersSetLocationsErrors, StaffMembersSetLocationsResponses, StaffMembersUpdateData, StaffMembersUpdateErrors, StaffMembersUpdateResponses, StoreGetData, StoreGetResponses, TeamMembersGetData, TeamMembersGetErrors, TeamMembersGetResponses, TeamMembersListData, TeamMembersListErrors, TeamMembersListResponses, WebhookSubscriptionsCreateData, WebhookSubscriptionsCreateErrors, WebhookSubscriptionsCreateResponses, WebhookSubscriptionsDeleteData, WebhookSubscriptionsDeleteErrors, WebhookSubscriptionsDeleteResponses, WebhookSubscriptionsListData, WebhookSubscriptionsListErrors, WebhookSubscriptionsListResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -202,7 +202,7 @@ export class AppointmentService {
     /**
      * Reschedule an appointment
      *
-     * Moves the appointment to another slot. A move that changes what the order bills (a longer or shorter booking of a custom-duration service) is refused with 409 REPRICE_REQUIRES_ORDER_EDIT; edit the order in the dashboard instead.
+     * Moves the appointment to another slot. A move that changes the booking's price (a longer or shorter booking, or a slot the pricing rules price differently) is refused with 409 REPRICE_REQUIRES_ORDER_EDIT: the merchant makes it as an order edit in the dashboard. A move at the same price works as before. An appointment in a customer's cart that is not paid yet (an active cart) is refused with 400 APPOINTMENT_IN_CART.
      */
     public static reschedule<ThrowOnError extends boolean = true>(options: Options<AppointmentsRescheduleData, ThrowOnError>) {
         return (options.client ?? client).post<AppointmentsRescheduleResponses, AppointmentsRescheduleErrors, ThrowOnError>({
@@ -354,6 +354,23 @@ export class OrderService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/orders/{id}',
             ...options
+        });
+    }
+    
+    /**
+     * Update an order
+     *
+     * Changes the order's internal note, which only the team sees. Nothing is sent to the customer and no webhook goes out. The order must be in the app’s orders.edit scope.
+     */
+    public static update<ThrowOnError extends boolean = true>(options: Options<OrdersUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<OrdersUpdateResponses, OrdersUpdateErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/orders/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
@@ -1319,7 +1336,7 @@ export class AvailabilityService {
     /**
      * Get availability
      *
-     * The free slots of `productVariantId` on each day from `from` to `to` (both included, at most 31 days), in `timezone` (default the store's). Read as the dashboard does: no past times, and the variant's minimum notice is not applied. Each slot lists the locations and the staff members free for it as two independent lists, not pairs; pass `locationId` and `staffMemberId` to check one exact pair. Costs 5 of the rate limit.
+     * The free slots of `productVariantId` on each day from `from` to `to` (both included, at most 31 days), in `timezone` (default the store's). Read as the dashboard does: no past times, and the variant's minimum notice is not applied. Each slot lists the locations and the staff members free for it as two independent lists, not pairs; pass `locationId` and `staffMemberId` to check one exact pair. With `includePrice=true` each slot has its `price` for one attendee over its length with the pricing rules: the lowest across the locations and staff members free for it (`maxAmount` the highest when they differ). Costs 5 of the rate limit.
      */
     public static get<ThrowOnError extends boolean = true>(options: Options<AvailabilityGetData, ThrowOnError>) {
         return (options.client ?? client).get<AvailabilityGetResponses, AvailabilityGetErrors, ThrowOnError>({
@@ -1461,6 +1478,132 @@ export class DiscountService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/discounts/{id}/codes/{codeId}',
             ...options
+        });
+    }
+}
+
+export class PricingRuleService {
+    /**
+     * List pricing rules
+     *
+     * The store's live pricing rules, newest first by default: `orderBy` (`createdAt`, `position`) and `order` (`asc`, `desc`), paged with `cursor`; `orderBy=position&order=asc` is the order rules win in. `status[]` keeps any of the statuses; `products[]`, `locations[]` and `staffMembers[]` keep the rules that can affect one of those records (targeting it, or open to all of its kind).
+     */
+    public static list<ThrowOnError extends boolean = true>(options?: Options<PricingRulesListData, ThrowOnError>) {
+        return (options?.client ?? client).get<PricingRulesListResponses, PricingRulesListErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules',
+            ...options
+        });
+    }
+    
+    /**
+     * Create a pricing rule
+     *
+     * `adjustType` is required for `adjust`; `unit` for `set-price` and an `amount` adjustment, never for a `percentage` one; `per-booking` needs `applyMode: whole-booking`; a set price is 0 or more. A window is weekly (`day`) or dated (`fromDate`, `toDate`), ending after it starts; `endsOn` is on or after `startsOn`. A set price goes to the top of the list, an adjustment to the bottom. Records `pricing_rules/created`, and `pricing_rules/updated` with `position` for each rule a new set price moves down one place.
+     */
+    public static create<ThrowOnError extends boolean = true>(options: Options<PricingRulesCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<PricingRulesCreateResponses, PricingRulesCreateErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete a pricing rule
+     *
+     * Booked lines keep their price. Records `pricing_rules/deleted`.
+     */
+    public static remove<ThrowOnError extends boolean = true>(options: Options<PricingRulesRemoveData, ThrowOnError>) {
+        return (options.client ?? client).delete<PricingRulesRemoveResponses, PricingRulesRemoveErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Get a pricing rule
+     *
+     * One of the store's live pricing rules.
+     */
+    public static get<ThrowOnError extends boolean = true>(options: Options<PricingRulesGetData, ThrowOnError>) {
+        return (options.client ?? client).get<PricingRulesGetResponses, PricingRulesGetErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update a pricing rule
+     *
+     * Only the fields sent change, checked on the whole rule; null clears a nullable field. `windows` and a target list sent replace the stored ones. Records `pricing_rules/updated` naming the fields that changed.
+     */
+    public static update<ThrowOnError extends boolean = true>(options: Options<PricingRulesUpdateData, ThrowOnError>) {
+        return (options.client ?? client).patch<PricingRulesUpdateResponses, PricingRulesUpdateErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Reorder pricing rules
+     *
+     * Puts every live rule of the store in the order given, top first (`position` 1…n): where two set prices overlap, the higher one wins. `ids` names each live rule once. Needs Manage pricing rules for every rule of the store (an Own personal token is 403). Records `pricing_rules/updated` with `position` for each rule that moved.
+     */
+    public static reorder<ThrowOnError extends boolean = true>(options: Options<PricingRulesReorderData, ThrowOnError>) {
+        return (options.client ?? client).put<PricingRulesReorderResponses, PricingRulesReorderErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/order',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Preview pricing rules
+     *
+     * The price of a variant per 15 minutes from `from` to `to` (local dates, both included, 14 days at most), at a location and with a staff member when given, and which rules set it, with warnings. `draftRule` previews an unsaved rule, or a stored one changed (its `id`), without saving it. Under Own scope only your rules are named; the rates include every rule. Costs 5 of the rate limit.
+     */
+    public static preview<ThrowOnError extends boolean = true>(options: Options<PricingRulesPreviewData, ThrowOnError>) {
+        return (options.client ?? client).post<PricingRulesPreviewResponses, PricingRulesPreviewErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/preview',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Quote a booking
+     *
+     * The price of a booking of the variant from `from` to `to` with the current rules, as a cart would take it: billed units of the variant, the unit price with the rules, the line total and the share of each rule. Under Own scope only your rules are listed; the price includes every rule. A booking is at most as long as the variant allows (its maximum length, else 31 days; never more than 366 days). Costs 2 of the rate limit.
+     */
+    public static quote<ThrowOnError extends boolean = true>(options: Options<PricingRulesQuoteData, ThrowOnError>) {
+        return (options.client ?? client).post<PricingRulesQuoteResponses, PricingRulesQuoteErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/pricing-rules/quote',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }

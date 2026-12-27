@@ -8,6 +8,7 @@ import {
 	ConnectionService,
 	CustomerService,
 	DiscountService,
+	PricingRuleService,
 	FeedbackQuestionService,
 	InstallationService,
 	LocationService,
@@ -81,6 +82,7 @@ export interface AdminClient {
 	readonly schedules: Bound<typeof ScheduleService>;
 	readonly availability: Bound<typeof AvailabilityService>;
 	readonly discounts: Bound<typeof DiscountService>;
+	readonly pricingRules: Bound<typeof PricingRuleService>;
 	readonly checkoutQuestions: Bound<typeof CheckoutQuestionService>;
 	readonly feedbackQuestions: Bound<typeof FeedbackQuestionService>;
 	readonly metafields: Bound<typeof MetafieldService>;
@@ -130,6 +132,7 @@ export function createAdminClient(options: AdminClientOptions): AdminClient {
 		schedules: bind(ScheduleService),
 		availability: bind(AvailabilityService),
 		discounts: bind(DiscountService),
+		pricingRules: bind(PricingRuleService),
 		checkoutQuestions: bind(CheckoutQuestionService),
 		feedbackQuestions: bind(FeedbackQuestionService),
 		metafields: bind(MetafieldService),

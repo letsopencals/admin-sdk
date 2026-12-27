@@ -28,7 +28,7 @@ const { data: appointment } = await admin.appointments.get({ path: { id: appoint
 
 The token can be a store token or a member's personal token (see the [Admin API docs](https://opencals.com/docs/admin-api/overview); getting one through [OAuth](https://opencals.com/docs/admin-api/oauth) is up to your app). It's sent as `Authorization: Bearer`. The API version is part of the path, so no version header is sent.
 
-There's one service per API tag, and every service shares the same client: `store`, `appointments`, `customers`, `orders`, `products`, `productImages`, `collections`, `pools`, `addOns`, `staffMembers`, `staffMemberImages`, `locations`, `team`, `schedules`, `availability`, `discounts`, `checkoutQuestions`, `feedbackQuestions`, `metafields`, `webhookSubscriptions`, `connection` and `installation`. Every request, response and resource type is exported too (`Appointment`, `AppointmentsListData`, …).
+There's one service per API tag, and every service shares the same client: `store`, `appointments`, `customers`, `orders`, `products`, `productImages`, `collections`, `pools`, `addOns`, `staffMembers`, `staffMemberImages`, `locations`, `team`, `schedules`, `availability`, `discounts`, `pricingRules`, `checkoutQuestions`, `feedbackQuestions`, `metafields`, `webhookSubscriptions`, `connection` and `installation`. Every request, response and resource type is exported too (`Appointment`, `AppointmentsListData`, …).
 
 `admin.client` is the underlying [hey-api](https://heyapi.dev) fetch client. Use it to add interceptors or to make a call the services don't cover.
 
@@ -131,6 +131,7 @@ With the Fetch API (Next.js route handlers, Hono, Workers on Node), call `verify
 | Staff members | `staff_members/created`, `updated`, `deleted` |
 | Locations | `locations/created`, `updated`, `deleted` |
 | Discounts | `discounts/created`, `updated`, `deleted` |
+| Pricing rules | `pricing_rules/created`, `updated`, `deleted` |
 | App | `app/scopes_updated`, `app/uninstalled`, `app/connection_revoked` |
 | Compliance (sent to the app's compliance URL, not subscribable) | `shop/redact`, `customers/redact` |
 | Test (sent from the app's page) | `test/ping` |
