@@ -1,0 +1,74 @@
+name: Publish to npm
+
+# Started by hand only, after the API version it describes is live in production. npm refuses it while package.json
+# has "private": true. The version is staged: a maintainer approves it on npm before anyone can install it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  pack:
+    # Only from main: a dispatch on another branch would publish unreviewed code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install gitleaks
+        run: bash scripts/install-gitleaks.sh
+
+      - run: npm ci
+      - run: npm run check:generated
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:tarball
+      - run: npm run scan:release
+
+      - name: Pack
+        run: |
+          mkdir "$RUNNER_TEMP/tarball"
+          npm pack --pack-destination "$RUNNER_TEMP/tarball"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/tarball/*.tgz
+          if-no-files-found: error
+
+  # The only job that can sign in to npm. It has no checkout, no cache and no dependencies: it runs none of our code.
+  publish:
+    needs: pack
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      # Staged publishing needs npm 11.15 or later and Node 22.14 or later.
+      - run: npm install --global npm@11.21.3
+
+      - name: Stage the version on npm
+        run: npm stage publish ./*.tgz --access public

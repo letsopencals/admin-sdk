@@ -1,0 +1,65 @@
+{
+	"name": "@opencals/admin-sdk",
+	"version": "0.1.0",
+	"description": "Type-safe SDK for the Opencals Admin API (2027-01): a generated client, errors, cursor pagination and webhook verification for apps.",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"CHANGELOG.md"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"generate": "openapi-ts",
+		"check:generated": "node scripts/check-generated.mjs",
+		"sync-spec": "node scripts/sync-spec.mjs",
+		"typecheck": "tsc --noEmit -p tsconfig.test.json",
+		"build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+		"test": "vitest run",
+		"test:integration": "vitest run test/integration",
+		"prepack": "npm run build",
+		"check:tarball": "node scripts/check-tarball.mjs",
+		"scan:release": "node scripts/scan-release.mjs",
+		"scan:files": "node scripts/scan-release.mjs --skip-history",
+		"scan:before-release": "node scripts/scan-release.mjs --require-terms"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/cli": "0.18.6",
+		"@hey-api/openapi-ts": "0.97.3",
+		"@types/node": "^20.19.0",
+		"publint": "0.3.25",
+		"typescript": "^5.9.0",
+		"vitest": "^3.2.0"
+	},
+	"keywords": [
+		"opencals",
+		"booking",
+		"admin",
+		"api",
+		"sdk",
+		"webhooks"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/letsopencals/admin-sdk.git"
+	},
+	"homepage": "https://opencals.com/docs/admin-api/overview",
+	"bugs": {
+		"url": "https://github.com/letsopencals/admin-sdk/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
